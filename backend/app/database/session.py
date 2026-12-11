@@ -3,6 +3,7 @@ from collections.abc import Iterator
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
 
@@ -12,7 +13,8 @@ class Base(DeclarativeBase):
 
 
 _connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
-engine = create_engine(settings.database_url, connect_args=_connect_args, pool_pre_ping=True)
+_pool_args = {"poolclass": NullPool} if settings.db_null_pool else {"pool_pre_ping": True}
+engine = create_engine(settings.database_url, connect_args=_connect_args, **_pool_args)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
@@ -28,6 +30,8 @@ def init_db() -> None:
     """Create tables. On PostgreSQL, also add PostGIS point geometries."""
     from app import models  # noqa: F401  (registers tables)
 
+    if not settings.db_init_on_startup:
+        return
     Base.metadata.create_all(engine)
     if engine.dialect.name == "postgresql":
         _add_postgis_columns()
