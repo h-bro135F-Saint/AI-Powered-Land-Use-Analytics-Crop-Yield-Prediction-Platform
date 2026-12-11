@@ -35,7 +35,7 @@ def fetch_daily(lat: float, lon: float, start: date, end: date, client: httpx.Cl
     """Raw NASA POWER JSON for the AG community, cached per request."""
     path = _cache_path(lat, lon, start, end)
     if path.exists():
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     url = f"{settings.nasa_power_url}/daily/point"
     query = {
         "parameters": ",".join(PARAMS),
@@ -53,7 +53,7 @@ def fetch_daily(lat: float, lon: float, start: date, end: date, client: httpx.Cl
     except httpx.HTTPError as e:
         raise WeatherUnavailable(f"NASA POWER request failed: {e}") from e
     data = r.json()
-    path.write_text(json.dumps(data))
+    path.write_text(json.dumps(data), encoding="utf-8")
     return data
 
 
@@ -163,7 +163,7 @@ def fetch_monthly(lat: float, lon: float, start_year: int, end_year: int, client
     d.mkdir(parents=True, exist_ok=True)
     path = d / f"power_monthly_{lat:.2f}_{lon:.2f}_{start_year}_{end_year}.json"
     if path.exists():
-        raw = json.loads(path.read_text())
+        raw = json.loads(path.read_text(encoding="utf-8"))
     else:
         query = {
             "parameters": ",".join(MONTHLY_PARAMS),
@@ -181,7 +181,7 @@ def fetch_monthly(lat: float, lon: float, start_year: int, end_year: int, client
         except httpx.HTTPError as e:
             raise WeatherUnavailable(f"NASA POWER request failed: {e}") from e
         raw = r.json()
-        path.write_text(json.dumps(raw))
+        path.write_text(json.dumps(raw), encoding="utf-8")
     p = raw["properties"]["parameter"]
     out: dict[tuple[int, int], dict[str, float]] = {}
     for key in p[MONTHLY_PARAMS[0]]:
