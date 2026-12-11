@@ -42,7 +42,7 @@ See [machine-learning/README.md](machine-learning/README.md) and
 
 ```
 backend/            FastAPI app (api, core, database, models, schemas, services, ml) + tests
-frontend/           React + Tailwind + Leaflet dashboard (separate pull request)
+frontend/           React + Tailwind + Leaflet dashboard (see frontend/README.md)
 machine-learning/   data fetch scripts, training pipelines, saved models, evaluation
 data/               raw / processed / training data (downloaded, not committed)
 docs/               architecture, API, database and model documentation
@@ -87,3 +87,11 @@ cd backend && python -m pytest
 * Sentinel-2 L2A, Copernicus, served as Cloud-Optimised GeoTIFFs by Earth Search on AWS Open Data
 * Allen et al. (1998), FAO Irrigation and Drainage Paper 56
 * Ayers & Westcot (1985), FAO Irrigation and Drainage Paper 29 Rev.1 (Maas & Hoffman salinity data)
+
+## Run the frontend
+
+```bash
+cd frontend
+npm install
+npm run dev      # http://localhost:5173 (expects the API on :8000)
+```

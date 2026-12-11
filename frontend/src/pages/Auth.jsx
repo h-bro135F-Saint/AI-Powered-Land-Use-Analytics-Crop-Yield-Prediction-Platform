@@ -1,0 +1,58 @@
+import { Leaf } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Button, Field, Input, Notice, Select } from '../components/ui'
+import { useAuth } from '../hooks/useAuth'
+import { useI18n } from '../hooks/useI18n'
+import { errorMessage } from '../services/api'
+
+export default function Auth({ mode }) {
+  const { login, register } = useAuth()
+  const { t } = useI18n()
+  const nav = useNavigate()
+  const [form, setForm] = useState({ email: '', password: '', full_name: '', role: 'farmer' })
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+
+  const submit = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    try {
+      if (mode === 'register') await register(form)
+      else await login(form.email, form.password)
+      nav('/app')
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="flex min-h-full items-center justify-center bg-forest-50 p-4">
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-8 shadow">
+        <Link to="/" className="flex items-center gap-2 text-lg font-semibold text-forest-900"><Leaf className="text-forest-600" /> {t('brand')}</Link>
+        <h1 className="text-xl font-semibold">{mode === 'register' ? t('register') : t('login')}</h1>
+        {error && <Notice kind="error">{error}</Notice>}
+        {mode === 'register' && (
+          <>
+            <Field label={t('fullName')}><Input value={form.full_name} onChange={set('full_name')} /></Field>
+            <Field label="Role">
+              <Select value={form.role} onChange={set('role')} options={[{ value: 'farmer', label: 'Farmer' }, { value: 'consultant', label: 'Consultant' }, { value: 'researcher', label: 'Researcher' }]} />
+            </Field>
+          </>
+        )}
+        <Field label={t('email')}><Input type="email" required value={form.email} onChange={set('email')} /></Field>
+        <Field label={t('password')} hint={mode === 'register' ? 'At least 8 characters' : undefined}>
+          <Input type="password" required minLength={mode === 'register' ? 8 : undefined} value={form.password} onChange={set('password')} />
+        </Field>
+        <Button type="submit" loading={busy} className="w-full">{mode === 'register' ? t('register') : t('login')}</Button>
+        <p className="text-center text-sm text-gray-600">
+          {mode === 'register' ? <Link className="text-forest-800" to="/login">{t('login')}</Link> : <Link className="text-forest-800" to="/register">{t('register')}</Link>}
+        </p>
+      </form>
+    </div>
+  )
+}
