@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+*.db
+node_modules/
+dist/
+.DS_Store
+# Downloaded and generated data stays out of git (re-create with the fetch scripts).
+data/raw/**/*
+data/processed/**/*
+data/training/**/*
+data/external/**/*
+!data/**/.gitkeep
+machine-learning/saved_models/*
+!machine-learning/saved_models/.gitkeep
+reports/*
+!reports/.gitkeep

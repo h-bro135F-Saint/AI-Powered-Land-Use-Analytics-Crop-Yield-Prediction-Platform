@@ -1,0 +1,276 @@
+{
+  "model_name": "ridge",
+  "version": "yield-ridge-20261211",
+  "trained_at": "2026-12-11T23:18:51.686333+00:00",
+  "features": [
+    "year",
+    "yield_lag1",
+    "yield_lag3_mean",
+    "season_tmax",
+    "season_tmin",
+    "season_rh",
+    "season_solar",
+    "season_precip_mm",
+    "hot_days_proxy",
+    "crop"
+  ],
+  "rows": 3173,
+  "countries": [
+    "Algeria",
+    "Egypt",
+    "Iran (Islamic Republic of)",
+    "Iraq",
+    "Jordan",
+    "Kuwait",
+    "Libya",
+    "Morocco",
+    "Oman",
+    "Pakistan",
+    "Qatar",
+    "Saudi Arabia",
+    "Syrian Arab Republic",
+    "Tunisia",
+    "United Arab Emirates",
+    "Yemen"
+  ],
+  "crops": [
+    "barley",
+    "date_palm",
+    "onion",
+    "potato",
+    "tomato",
+    "wheat"
+  ],
+  "split_year": 2015,
+  "test_metrics": {
+    "baseline_last_year": {
+      "n": 834,
+      "mae": 1.946,
+      "rmse": 5.782,
+      "r2": 0.941,
+      "mape_pct": 13.4
+    },
+    "baseline_3yr_mean": {
+      "n": 834,
+      "mae": 2.129,
+      "rmse": 5.077,
+      "r2": 0.954,
+      "mape_pct": 14.5
+    },
+    "ridge": {
+      "n": 834,
+      "mae": 1.958,
+      "rmse": 5.037,
+      "r2": 0.955,
+      "mape_pct": 16.7
+    },
+    "random_forest": {
+      "n": 834,
+      "mae": 2.309,
+      "rmse": 5.908,
+      "r2": 0.938,
+      "mape_pct": 16.1
+    },
+    "xgboost": {
+      "n": 834,
+      "mae": 2.653,
+      "rmse": 7.39,
+      "r2": 0.903,
+      "mape_pct": 19.4
+    }
+  },
+  "saudi_test_metrics": {
+    "baseline_last_year": {
+      "n": 54,
+      "mae": 2.117,
+      "rmse": 4.602,
+      "r2": 0.874,
+      "mape_pct": 9.4
+    },
+    "baseline_3yr_mean": {
+      "n": 54,
+      "mae": 2.521,
+      "rmse": 4.535,
+      "r2": 0.877,
+      "mape_pct": 11.5
+    },
+    "ridge": {
+      "n": 54,
+      "mae": 2.171,
+      "rmse": 4.161,
+      "r2": 0.897,
+      "mape_pct": 10.1
+    },
+    "random_forest": {
+      "n": 54,
+      "mae": 2.263,
+      "rmse": 4.325,
+      "r2": 0.888,
+      "mape_pct": 10.7
+    },
+    "xgboost": {
+      "n": 54,
+      "mae": 2.628,
+      "rmse": 4.713,
+      "r2": 0.867,
+      "mape_pct": 12.5
+    }
+  },
+  "leave_country_out": {
+    "ridge": {
+      "n": 3173,
+      "mae": 1.8,
+      "rmse": 4.371,
+      "r2": 0.946,
+      "mape_pct": 17.4
+    },
+    "random_forest": {
+      "n": 3173,
+      "mae": 1.991,
+      "rmse": 5.087,
+      "r2": 0.927,
+      "mape_pct": 16.5
+    },
+    "xgboost": {
+      "n": 3173,
+      "mae": 2.137,
+      "rmse": 5.392,
+      "r2": 0.918,
+      "mape_pct": 21.1
+    },
+    "baseline_last_year": {
+      "n": 3173,
+      "mae": 1.703,
+      "rmse": 4.762,
+      "r2": 0.936,
+      "mape_pct": 13.1
+    }
+  },
+  "beats_last_year_baseline": false,
+  "interval": {
+    "method": "split-conformal, relative residuals",
+    "relative_q": 0.2405,
+    "nominal_coverage": 0.8,
+    "test_coverage": 0.847
+  },
+  "feature_importance": [
+    {
+      "feature": "yield_lag3_mean",
+      "importance": 9.7565
+    },
+    {
+      "feature": "yield_lag1",
+      "importance": 9.2869
+    },
+    {
+      "feature": "crop",
+      "importance": 0.2463
+    },
+    {
+      "feature": "season_solar",
+      "importance": 0.0295
+    },
+    {
+      "feature": "season_precip_mm",
+      "importance": 0.0064
+    },
+    {
+      "feature": "season_tmax",
+      "importance": 0.0024
+    },
+    {
+      "feature": "season_tmin",
+      "importance": 0.0013
+    },
+    {
+      "feature": "season_rh",
+      "importance": 0.0008
+    },
+    {
+      "feature": "year",
+      "importance": 0.0002
+    },
+    {
+      "feature": "hot_days_proxy",
+      "importance": -0.0036
+    }
+  ],
+  "saudi_history": {
+    "barley": {
+      "2015": 6.835,
+      "2016": 6.676,
+      "2017": 6.7,
+      "2018": 6.6556,
+      "2019": 6.6549,
+      "2020": 5.3739,
+      "2021": 5.4054,
+      "2022": 5.4987,
+      "2023": 6.6667,
+      "2024": 5.7362
+    },
+    "date_palm": {
+      "2015": 9.4906,
+      "2016": 10.3302,
+      "2017": 10.7529,
+      "2018": 11.2195,
+      "2019": 12.8615,
+      "2020": 10.0964,
+      "2021": 10.252,
+      "2022": 10.2948,
+      "2023": 8.1286,
+      "2024": 7.4824
+    },
+    "onion": {
+      "2015": 24.7441,
+      "2016": 25.5739,
+      "2017": 26.1384,
+      "2018": 26.2201,
+      "2019": 17.7259,
+      "2020": 38.4202,
+      "2021": 28.6903,
+      "2022": 40.3909,
+      "2023": 33.7012,
+      "2024": 34.0083
+    },
+    "potato": {
+      "2015": 26.0575,
+      "2016": 25.6547,
+      "2017": 25.4022,
+      "2018": 25.1893,
+      "2019": 24.4024,
+      "2020": 28.8577,
+      "2021": 29.02,
+      "2022": 30.2651,
+      "2023": 36.3924,
+      "2024": 33.1721
+    },
+    "tomato": {
+      "2015": 22.2151,
+      "2016": 23.2041,
+      "2017": 23.0074,
+      "2018": 23.2606,
+      "2019": 24.374,
+      "2020": 40.6942,
+      "2021": 41.3084,
+      "2022": 43.3022,
+      "2023": 44.1452,
+      "2024": 43.9854
+    },
+    "wheat": {
+      "2015": 6.142,
+      "2016": 5.925,
+      "2017": 6.4333,
+      "2018": 6.5334,
+      "2019": 5.9023,
+      "2020": 6.3755,
+      "2021": 6.7,
+      "2022": 6.8,
+      "2023": 6.2561,
+      "2024": 6.3497
+    }
+  },
+  "sources": [
+    "FAOSTAT QCL (non-imputed yields)",
+    "NASA POWER monthly (AG community)"
+  ]
+}
