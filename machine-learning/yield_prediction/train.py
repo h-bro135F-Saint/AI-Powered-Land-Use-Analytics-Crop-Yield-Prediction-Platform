@@ -223,7 +223,7 @@ def main() -> None:
     out_dir = ROOT / "machine-learning" / "saved_models"
     out_dir.mkdir(parents=True, exist_ok=True)
     joblib.dump(final, out_dir / "yield_model.joblib")
-    (out_dir / "yield_model.json").write_text(json.dumps(meta, indent=2))
+    (out_dir / "yield_model.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     write_report(meta, ROOT / "machine-learning" / "yield_prediction" / "EVALUATION.md")
     print(f"Saved model and metadata to {out_dir}")
 
@@ -261,7 +261,7 @@ Coverage on the test years: {iv['test_coverage']:.1%}.
 * Climate comes from one reference point per country, which is coarse for large countries.
 * Lagged yields carry most of the signal; climate adds the season-to-season adjustment.
 """
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

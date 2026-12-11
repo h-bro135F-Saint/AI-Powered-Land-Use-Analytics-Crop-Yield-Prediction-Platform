@@ -37,7 +37,7 @@ def _load(models_dir: Path) -> tuple[object, dict]:
             "`python machine-learning/yield_prediction/train.py` with network access to "
             "FAOSTAT and NASA POWER (see README)."
         )
-    return joblib.load(mpath), json.loads(jpath.read_text())
+    return joblib.load(mpath), json.loads(jpath.read_text(encoding="utf-8"))
 
 
 def model_info() -> dict:
