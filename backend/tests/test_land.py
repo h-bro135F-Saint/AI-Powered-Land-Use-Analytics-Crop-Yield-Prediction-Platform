@@ -99,3 +99,12 @@ def test_built_up_model_fixes_bright_desert(repo_built_model):
     assert _built_share("desert", refine=True) < 0.05
     # Town centre (WorldCover >99% built-up): the model must still find it.
     assert _built_share("town", refine=True) > 0.7
+
+
+def test_health_reports_built_up_model(repo_built_model):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    body = TestClient(app).get("/api/health?models=true").json()
+    assert body["land_built_up_model"].startswith("built-hgb-")
