@@ -12,6 +12,12 @@ class Settings(BaseSettings):
     app_name: str = "TerraYeld 2 API"
     # SQLite keeps local development dependency-free; docker-compose sets a PostGIS URL.
     database_url: str = f"sqlite:///{REPO_ROOT / 'terrayeld.db'}"
+    # Create tables on startup. Turn off where the schema is managed by
+    # migrations (Supabase: supabase/migrations) and the role cannot run DDL.
+    db_init_on_startup: bool = True
+    # Serverless hosts (Vercel) behind a transaction pooler should not keep
+    # their own connection pool between invocations.
+    db_null_pool: bool = False
     # Must be overridden in any shared deployment (TY_JWT_SECRET).
     jwt_secret: str = "dev-only-change-me"
     jwt_algorithm: str = "HS256"

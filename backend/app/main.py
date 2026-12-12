@@ -10,7 +10,9 @@ from fastapi.responses import JSONResponse
 
 from app.api import analyses, auth, farms, reports
 from app.core.config import settings
-from app.database.session import init_db
+from sqlalchemy import text
+
+from app.database.session import engine, init_db
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("terrayeld")
@@ -62,8 +64,19 @@ for r in (auth.router, farms.router, analyses.router, reports.router):
 
 
 @app.get("/api/health", tags=["meta"])
-def health():
-    return {"status": "ok", "pilot_region": settings.pilot_region}
+def health(db: bool = False):
+    """Liveness. With ?db=true, also checks that the database answers."""
+    body = {"status": "ok", "pilot_region": settings.pilot_region}
+    if db:
+        try:
+            with engine.connect() as conn:
+                conn.execute(text("select count(*) from users"))
+            body["database"] = "ok"
+        except Exception as exc:  # report the error class only, never the URL
+            log.warning("Database health check failed: %s", exc)
+            body["status"], body["database"] = "degraded", type(exc).__name__
+            return JSONResponse(body, status_code=503)
+    return body
 
 
 @app.get("/api/config", tags=["meta"])
