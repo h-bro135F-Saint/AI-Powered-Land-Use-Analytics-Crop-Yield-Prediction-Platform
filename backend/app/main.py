@@ -64,9 +64,15 @@ for r in (auth.router, farms.router, analyses.router, reports.router):
 
 
 @app.get("/api/health", tags=["meta"])
-def health(db: bool = False):
-    """Liveness. With ?db=true, also checks that the database answers."""
+def health(db: bool = False, models: bool = False):
+    """Liveness. With ?db=true, also checks that the database answers; with
+    ?models=true, reports whether the land built-up model loads."""
     body = {"status": "ok", "pilot_region": settings.pilot_region}
+    if models:
+        from app.services.land import built_up_model
+
+        loaded = built_up_model()
+        body["land_built_up_model"] = loaded[1]["version"] if loaded else "unavailable (NDBI rule fallback)"
     if db:
         try:
             with engine.connect() as conn:

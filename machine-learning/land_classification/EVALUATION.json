@@ -1,0 +1,152 @@
+{
+  "version": "built-hgb-20261212",
+  "trained_at": "2026-12-12T20:58:20.031613+00:00",
+  "features": [
+    "blue",
+    "green",
+    "red",
+    "nir",
+    "swir16",
+    "swir22",
+    "ndvi",
+    "ndwi",
+    "ndbi",
+    "swir_ratio",
+    "brightness",
+    "nir_std5",
+    "nir_std11",
+    "red_std5",
+    "ndbi_std5",
+    "brightness_mean11"
+  ],
+  "threshold": 0.7,
+  "label_source": "ESA WorldCover 2021 v200 (50 built-up vs 60 bare / sparse vegetation)",
+  "train_scenes": [
+    "S2B_38RLP_20261014",
+    "S2B_38RLQ_20261014"
+  ],
+  "train_windows": 60,
+  "train_pixels": 359002,
+  "test_scenes": [
+    "S2B_38RLP_20260616",
+    "S2B_38RLQ_20260616",
+    "S2B_38RMP_20261014"
+  ],
+  "cv": {
+    "old_rule": {
+      "precision": 0.094,
+      "recall": 0.427,
+      "f1": 0.154,
+      "iou": 0.084,
+      "false_built_share_in_open_land": 0.927,
+      "open_land_windows": 29,
+      "windows": 60
+    },
+    "model": {
+      "precision": 0.766,
+      "recall": 0.749,
+      "f1": 0.758,
+      "iou": 0.61,
+      "false_built_share_in_open_land": 0.0058,
+      "open_land_windows": 29,
+      "windows": 60
+    },
+    "threshold_f1": {
+      "0.3": 0.709,
+      "0.35": 0.719,
+      "0.4": 0.727,
+      "0.45": 0.735,
+      "0.5": 0.741,
+      "0.55": 0.747,
+      "0.6": 0.752,
+      "0.65": 0.755,
+      "0.7": 0.758,
+      "0.75": 0.757,
+      "0.8": 0.753,
+      "0.85": 0.737,
+      "0.9": 0.687
+    }
+  },
+  "test": {
+    "old_rule": {
+      "precision": 0.081,
+      "recall": 0.483,
+      "f1": 0.138,
+      "iou": 0.074,
+      "false_built_share_in_open_land": 0.9541,
+      "open_land_windows": 33,
+      "windows": 70
+    },
+    "model": {
+      "precision": 0.735,
+      "recall": 0.772,
+      "f1": 0.753,
+      "iou": 0.604,
+      "false_built_share_in_open_land": 0.0023,
+      "open_land_windows": 33,
+      "windows": 70
+    },
+    "by_scene": {
+      "S2B_38RLP_20260616": {
+        "old": {
+          "precision": 0.098,
+          "recall": 0.451,
+          "f1": 0.161,
+          "iou": 0.088,
+          "false_built_share_in_open_land": 0.9839,
+          "open_land_windows": 10,
+          "windows": 24
+        },
+        "model": {
+          "precision": 0.777,
+          "recall": 0.785,
+          "f1": 0.781,
+          "iou": 0.641,
+          "false_built_share_in_open_land": 0.0019,
+          "open_land_windows": 10,
+          "windows": 24
+        }
+      },
+      "S2B_38RLQ_20260616": {
+        "old": {
+          "precision": 0.073,
+          "recall": 0.464,
+          "f1": 0.127,
+          "iou": 0.068,
+          "false_built_share_in_open_land": 0.9101,
+          "open_land_windows": 12,
+          "windows": 24
+        },
+        "model": {
+          "precision": 0.661,
+          "recall": 0.771,
+          "f1": 0.712,
+          "iou": 0.553,
+          "false_built_share_in_open_land": 0.0031,
+          "open_land_windows": 12,
+          "windows": 24
+        }
+      },
+      "S2B_38RMP_20261014": {
+        "old": {
+          "precision": 0.069,
+          "recall": 0.572,
+          "f1": 0.123,
+          "iou": 0.066,
+          "false_built_share_in_open_land": 0.9772,
+          "open_land_windows": 11,
+          "windows": 22
+        },
+        "model": {
+          "precision": 0.77,
+          "recall": 0.746,
+          "f1": 0.758,
+          "iou": 0.61,
+          "false_built_share_in_open_land": 0.0018,
+          "open_land_windows": 11,
+          "windows": 22
+        }
+      }
+    }
+  }
+}

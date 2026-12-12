@@ -1,0 +1,36 @@
+{
+  "version": "built-hgb-20261212",
+  "trained_at": "2026-12-12T20:58:20.031613+00:00",
+  "features": [
+    "blue",
+    "green",
+    "red",
+    "nir",
+    "swir16",
+    "swir22",
+    "ndvi",
+    "ndwi",
+    "ndbi",
+    "swir_ratio",
+    "brightness",
+    "nir_std5",
+    "nir_std11",
+    "red_std5",
+    "ndbi_std5",
+    "brightness_mean11"
+  ],
+  "threshold": 0.7,
+  "sklearn_version": "1.10.0",
+  "label_source": "ESA WorldCover 2021 v200 (50 built-up vs 60 bare / sparse vegetation)",
+  "train_scenes": [
+    "S2B_38RLP_20261014",
+    "S2B_38RLQ_20261014"
+  ],
+  "train_windows": 60,
+  "train_pixels": 359002,
+  "test_scenes": [
+    "S2B_38RLP_20260616",
+    "S2B_38RLQ_20260616",
+    "S2B_38RMP_20261014"
+  ]
+}
