@@ -7,6 +7,7 @@ answers 503 with instructions instead of returning made-up numbers.
 from __future__ import annotations
 
 import json
+import math
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -15,8 +16,7 @@ import joblib
 import pandas as pd
 
 from app.core.config import settings
-from app.ml.yield_features import FAOSTAT_ITEMS, SEASON_MONTHS, feature_row, season_climate
-from app.services import weather
+from app.ml.yield_features import FAOSTAT_ITEMS, SEASON_MONTHS, trend_features
 from app.services.crops import get_crop
 from app.services.suitability import salinity_yield_potential
 
@@ -60,51 +60,47 @@ def predict(
     harvest_year: int | None = None,
     soil_ece: float | None = None,
 ) -> dict:
+    """Expected yield for `crop` in `harvest_year`.
+
+    The model reads the recent Saudi FAOSTAT yield path and predicts the change
+    from the latest season. Beyond the season after the latest FAOSTAT year it
+    is applied step by step, and the interval widens by sqrt(steps).
+    lat/lon are kept for the API contract and the saved analysis; the current
+    model does not use location (season climate did not improve held-out error).
+    """
     if crop not in SEASON_MONTHS:
         raise KeyError(f"No yield model for '{crop}'. Supported: {', '.join(supported_crops())}")
     model, meta = _load(settings.models_dir)
     profile = get_crop(crop)
 
-    hist = meta["saudi_history"].get(crop)
-    if not hist:
+    raw = meta["saudi_history"].get(crop)
+    if not raw:
         raise KeyError(f"No Saudi FAOSTAT yield history for '{crop}', so the model cannot be applied.")
-    years = sorted(int(y) for y in hist)
-    last_year = years[-1]
-    lag1 = hist[str(last_year)]
-    lag3 = sum(hist[str(y)] for y in years[-3:]) / len(years[-3:])
-
-    # Climate: the actual season when it is in NASA POWER, otherwise the mean
-    # of the last 10 complete seasons ("typical season").
+    hist = {int(y): float(v) for y, v in raw.items()}
+    last_year = max(hist)
     harvest_year = harvest_year or date.today().year + 1
-    last_complete = date.today().year - 1
-    monthly = weather.fetch_monthly(lat, lon, last_complete - 10, last_complete)
-    clim = season_climate(monthly, crop, harvest_year) if harvest_year <= last_complete else None
-    climate_source = f"NASA POWER, {harvest_year} season"
-    if clim is None:
-        seasons = [season_climate(monthly, crop, y) for y in range(last_complete - 9, last_complete + 1)]
-        seasons = [s for s in seasons if s]
-        if not seasons:
-            raise weather.WeatherUnavailable("Not enough NASA POWER data to build a season climate.")
-        n = len(seasons)
-        clim = type(seasons[0])(**{f: sum(getattr(s, f) for s in seasons) / n for f in seasons[0].__dataclass_fields__})
-        climate_source = f"NASA POWER typical season (mean of {n} seasons up to {last_complete})"
+    target = max(harvest_year, last_year + 1)
 
-    # Lags describe the seasons just before the one predicted, so the model sees
-    # the season after the latest FAOSTAT year (it cannot know later yields).
-    row = feature_row(crop, min(harvest_year, last_year + 1), lag1, lag3, clim)
-    X = pd.DataFrame([row])
-    y_hat = float(model.predict(X)[0])
+    steps, row = 0, None
+    for year in range(last_year + 1, target + 1):
+        row = trend_features(hist, year)
+        if row is None:
+            raise KeyError(f"Not enough recent Saudi yield history for '{crop}'.")
+        hist[year] = float(model.predict(pd.DataFrame([row]))[0])
+        steps += 1
+    y_hat = hist[target]
 
-    q = meta["interval"]["relative_q"]
+    q = meta["interval"]["relative_q"] * math.sqrt(steps)
     lo, hi = max(y_hat * (1 - q), 0.0), y_hat * (1 + q)
 
     salinity_factor = salinity_yield_potential(profile, soil_ece) if soil_ece is not None else 1.0
     adj, adj_lo, adj_hi = y_hat * salinity_factor, lo * salinity_factor, hi * salinity_factor
+    test = meta["test_metrics"].get(meta["model_name"])
 
     return {
         "crop": crop,
         "name_en": profile.name_en,
-        "harvest_year": harvest_year,
+        "harvest_year": target,
         "yield_t_ha": round(adj, 2),
         "interval_t_ha": [round(adj_lo, 2), round(adj_hi, 2)],
         "interval_coverage": meta["interval"]["nominal_coverage"],
@@ -113,13 +109,24 @@ def predict(
         "area_ha": area_ha,
         "model_yield_t_ha": round(y_hat, 2),
         "salinity_adjustment": round(salinity_factor, 3),
-        "inputs_used": {**{k: (round(v, 2) if isinstance(v, float) else v) for k, v in row.items()}, "climate_source": climate_source, "last_faostat_year": last_year},
+        "inputs_used": {
+            **{k: round(v, 3) for k, v in row.items()},
+            "last_faostat_year": last_year,
+            "last_faostat_yield_t_ha": round(float(raw[str(last_year)]), 2),
+            "steps_ahead": steps,
+        },
         "important_factors": meta.get("feature_importance", [])[:5],
-        "model": {"name": meta["model_name"], "version": meta["version"], "test_metrics": meta["test_metrics"].get(meta["model_name"])},
+        "model": {
+            "name": meta["model_name"],
+            "version": meta["version"],
+            "test_metrics": test,
+            "baseline_test_metrics": meta["test_metrics"].get("baseline_last_year"),
+        },
         "caveats": [
-            "Trained on FAOSTAT national yields, so this is a regional-level expectation for the "
-            "season's climate, not a measurement of this field. Field yields vary widely with "
-            "management, variety, irrigation and soil.",
+            "Trained on FAOSTAT national yields, so this is a national-level expectation from the recent "
+            "yield trend, not a measurement of this field. Field yields vary widely with management, "
+            "variety, irrigation and soil.",
+            f"Forecast {steps} season(s) after the latest FAOSTAT year ({last_year}).",
             "The salinity adjustment uses the Maas-Hoffman response and is applied after the model.",
         ],
     }

@@ -68,7 +68,7 @@ export default function Yield() {
                   ))}
                 </ul>
                 {res.model.test_metrics && (
-                  <p className="mt-3 text-xs text-gray-500">Held-out test: MAE {res.model.test_metrics.mae} t/ha, R² {res.model.test_metrics.r2} ({res.model.test_metrics.n} seasons).</p>
+                  <p className="mt-3 text-xs text-gray-500">Held-out test: MAE {res.model.test_metrics.mae} t/ha{res.model.baseline_test_metrics ? ` vs ${res.model.baseline_test_metrics.mae} for last year’s yield` : ""}, R² {res.model.test_metrics.r2} ({res.model.test_metrics.n} seasons).</p>
                 )}
               </Card>
               <Notice kind="warn">{res.caveats.join(' ')}</Notice>
