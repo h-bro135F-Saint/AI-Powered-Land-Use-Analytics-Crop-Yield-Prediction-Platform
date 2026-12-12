@@ -61,11 +61,9 @@ begin
   return new;
 end; $$;
 
-drop trigger if exists farms_geom on terrayeld.farms;
-create trigger farms_geom before insert or update on terrayeld.farms
+create or replace trigger farms_geom before insert or update on terrayeld.farms
   for each row execute function terrayeld.ty_set_geom();
-drop trigger if exists analyses_geom on terrayeld.analyses;
-create trigger analyses_geom before insert or update on terrayeld.analyses
+create or replace trigger analyses_geom before insert or update on terrayeld.analyses
   for each row execute function terrayeld.ty_set_geom();
 
 -- Defence in depth: row level security on, no policies, so any role other
