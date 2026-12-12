@@ -29,3 +29,14 @@ when the user gives soil ECe.
 NDVI ≥ 0.40 dense vegetation; 0.20-0.40 sparse vegetation; NDWI > 0.20 water;
 NDBI > 0.10 with NDVI < 0.20 likely built-up; otherwise bare soil/desert.
 SCL mask removes cloud, shadow and no-data pixels.
+
+Known weakness (checked on the 2026-10-14 scene, tile 38RLQ): bright desert
+soil around Buraydah has SWIR well above NIR, so NDBI passes 0.10 and much
+open desert is labelled built-up (64% of a 10 km window south of the city).
+Built-up pixels in the city centre are darker (median red 0.16 against 0.29 for
+the misclassified desert), but the ranges overlap, so a single brightness cut
+does not fix it. A reference layer such as ESA WorldCover (10 m, open on AWS)
+would be the next step.
+
+Speed on Vercel (fra1): the STAC search takes about 0.6 s and the five band
+windows are read in parallel, so a 10 km window finishes in about 3 s.

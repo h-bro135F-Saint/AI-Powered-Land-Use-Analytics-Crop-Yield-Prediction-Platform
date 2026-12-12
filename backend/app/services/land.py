@@ -15,6 +15,8 @@ from __future__ import annotations
 import base64
 import io
 import math
+import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
 
@@ -104,7 +106,8 @@ def find_scene(lat: float, lon: float, start: date, end: date, max_cloud: float 
             intersects={"type": "Point", "coordinates": [lon, lat]},
             datetime=f"{start.isoformat()}/{end.isoformat()}",
             query={"eo:cloud_cover": {"lt": max_cloud}},
-            max_items=50,
+            sortby=[{"field": "properties.eo:cloud_cover", "direction": "asc"}],
+            max_items=10,
         )
         items = list(search.items())
     except Exception as e:  # network or catalogue errors
@@ -116,13 +119,30 @@ def find_scene(lat: float, lon: float, start: date, end: date, max_cloud: float 
     return Scene(best.id, best.properties.get("datetime", ""), best.properties.get("eo:cloud_cover", math.nan), hrefs)
 
 
+# GDAL settings for reading small windows of remote COGs quickly: no directory
+# listings, merged range requests, HTTP/2 multiplexing and a header cache.
+GDAL_ENV = {
+    "AWS_NO_SIGN_REQUEST": "YES",
+    "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR",
+    "CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tif",
+    "GDAL_HTTP_MERGE_CONSECUTIVE_RANGES": "YES",
+    "GDAL_HTTP_MULTIPLEX": "YES",
+    "GDAL_HTTP_VERSION": "2",
+    "GDAL_INGESTED_BYTES_AT_OPEN": "32768",
+    "VSI_CACHE": "TRUE",
+    "GDAL_HTTP_TIMEOUT": "20",
+    "GDAL_HTTP_MAX_RETRY": "2",
+    "GDAL_HTTP_RETRY_DELAY": "0.5",
+}
+
+
 def _read_window(href: str, lon: float, lat: float, half_m: float, out_shape: tuple[int, int] | None):
     import rasterio
     from rasterio.enums import Resampling
     from rasterio.warp import transform, transform_bounds
     from rasterio.windows import from_bounds
 
-    with rasterio.Env(AWS_NO_SIGN_REQUEST="YES", GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
+    with rasterio.Env(**GDAL_ENV):
         with rasterio.open(href) as src:
             xs, ys = transform("EPSG:4326", src.crs, [lon], [lat])
             x, y = xs[0], ys[0]
@@ -137,16 +157,24 @@ def _read_window(href: str, lon: float, lat: float, half_m: float, out_shape: tu
 
 
 def analyse_point(lat: float, lon: float, start: date, end: date, half_size_m: float = 1000, max_cloud: float = 20) -> dict:
+    t0 = time.monotonic()
     scene = find_scene(lat, lon, start, end, max_cloud)
+    t_search = time.monotonic() - t0
+    # Every band covers the same ground at 10 m pixels, so the output shape is
+    # known up front and the five remote reads can run in parallel.
+    side = max(1, int(round(2 * half_size_m / 10)))
+    shape = (side, side)
+    keys = [k for k in ("red", "nir", "green", "swir16", "scl") if k in scene.hrefs]
     try:
-        red, wgs_bounds = _read_window(scene.hrefs["red"], lon, lat, half_size_m, None)
-        shape = red.shape
-        nir, _ = _read_window(scene.hrefs["nir"], lon, lat, half_size_m, shape)
-        green, _ = _read_window(scene.hrefs["green"], lon, lat, half_size_m, shape)
-        swir, _ = _read_window(scene.hrefs["swir16"], lon, lat, half_size_m, shape)
-        scl = _read_window(scene.hrefs["scl"], lon, lat, half_size_m, shape)[0] if "scl" in scene.hrefs else None
+        with ThreadPoolExecutor(max_workers=len(keys)) as pool:
+            futures = {k: pool.submit(_read_window, scene.hrefs[k], lon, lat, half_size_m, shape) for k in keys}
+            got = {k: f.result() for k, f in futures.items()}
     except Exception as e:
         raise LandUnavailable(f"Reading Sentinel-2 imagery failed: {e}") from e
+    red, wgs_bounds = got["red"]
+    nir, green, swir = got["nir"][0], got["green"][0], got["swir16"][0]
+    scl = got["scl"][0] if "scl" in got else None
+    t_read = time.monotonic() - t0 - t_search
 
     # L2A digital numbers -> reflectance. Baseline 04.00+ adds a -1000 offset.
     offset = -1000 if scene.datetime >= "2022-01-25" else 0
@@ -175,4 +203,5 @@ def analyse_point(lat: float, lon: float, start: date, end: date, half_size_m: f
         "valid_pixel_share": round(float((cls != 255).mean()), 4),
         "overlay": {"png": overlay_png(cls), "bounds": [[south, west], [north, east]]},
         "method": "Rule-based index thresholds (NDVI, NDWI, NDBI). Not a trained classifier.",
+        "timing_s": {"search": round(t_search, 2), "read": round(t_read, 2), "total": round(time.monotonic() - t0, 2)},
     }
