@@ -119,3 +119,40 @@ def feature_row(crop: str, year: int, lag1: float, lag3: float, clim: SeasonClim
         "season_precip_mm": clim.precip_mm,
         "hot_days_proxy": clim.hot_days_proxy,
     }
+
+
+# ---- yield-history (trend) features ----------------------------------------
+# The current model predicts the change from last season's yield, log(y / y_lag1),
+# from the recent yield path. These four features are what it uses.
+TREND_FEATURES = ["growth_last", "growth_prev", "dev_from_3yr", "trend_8yr"]
+TREND_WINDOW = 8  # seasons used for the long trend
+
+
+def trend_features(history: dict[int, float], year: int) -> dict | None:
+    """Features for predicting `year` from yields of earlier years only.
+
+    `history` maps harvest year -> yield (t/ha). Needs the three previous
+    seasons; returns None otherwise. All growth terms are log ratios, so the
+    same feature means the same thing for a 1 t/ha crop and a 40 t/ha crop.
+    """
+    import math
+
+    prev = [history.get(year - k) for k in (1, 2, 3)]
+    if any(p is None or not p > 0 for p in prev):
+        return None
+    l1, l2, l3 = prev
+    lag3_mean = (l1 + l2 + l3) / 3
+    pts = [(k, history[year - k]) for k in range(1, TREND_WINDOW + 1) if history.get(year - k, 0) > 0]
+    xs = [-k for k, _ in pts]
+    ys = [math.log(v) for _, v in pts]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    sxx = sum((x - mx) ** 2 for x in xs)
+    slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx if sxx else 0.0
+    return {
+        "yield_lag1": l1,
+        "yield_lag3_mean": lag3_mean,
+        "growth_last": math.log(l1 / l2),
+        "growth_prev": math.log(l2 / l3),
+        "dev_from_3yr": math.log(l1 / lag3_mean),
+        "trend_8yr": slope,
+    }

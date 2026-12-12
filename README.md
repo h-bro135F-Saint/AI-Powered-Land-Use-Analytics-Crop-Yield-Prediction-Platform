@@ -17,7 +17,7 @@ the crop need, and what could limit production.
 |---|---|---|
 | Water requirement | FAO-56 Penman-Monteith ET0 on NASA POWER daily weather, Kc curves from FAO-56 | Working, tested against FAO-56 examples |
 | Crop recommendation | Rule-based suitability: water need, Maas-Hoffman salinity response, temperature, pH, texture | Working (rule-based; see why below) |
-| Yield prediction | Gradient boosting / random forest / ridge trained on FAOSTAT yields + NASA POWER climate, conformal intervals | Pipeline ready, model needs one data download |
+| Yield prediction | Ensemble (ridge, Huber, gradient boosting) predicting the change from last season's FAOSTAT yield, conformal intervals | Trained; beats last year's yield on held-out 2016+ seasons (see EVALUATION.md) |
 | Land analysis | Sentinel-2 L2A via Earth Search STAC, NDVI/NDWI/NDBI, rule-based classes | Working with network access |
 | Reports | PDF (ReportLab) per analysis, Excel workbook for several | Working |
 | Auth | JWT, bcrypt passwords, roles | Working |
@@ -84,6 +84,7 @@ cd backend && python -m pytest
 ## Data sources
 * NASA POWER, https://power.larc.nasa.gov (daily and monthly agro-climatology)
 * FAOSTAT QCL, https://www.fao.org/faostat (crop yields; FAO-imputed values excluded)
+* GASTAT agricultural statistics, https://www.stats.gov.sa (regional crop area and production, 2017-2025)
 * Sentinel-2 L2A, Copernicus, served as Cloud-Optimised GeoTIFFs by Earth Search on AWS Open Data
 * Allen et al. (1998), FAO Irrigation and Drainage Paper 56
 * Ayers & Westcot (1985), FAO Irrigation and Drainage Paper 29 Rev.1 (Maas & Hoffman salinity data)

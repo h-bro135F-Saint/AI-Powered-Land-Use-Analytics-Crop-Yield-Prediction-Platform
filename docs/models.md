@@ -15,15 +15,28 @@ texture), scaled to 0-100 and banded as in the plan (80+ Highly Suitable,
 A factor at zero (for example soil far too saline) makes the crop Unsuitable.
 
 ## Yield (trained)
-Rows: crop × country × harvest year. Target: FAOSTAT yield (t/ha), excluding
-FAO-imputed values. Features: crop, year, yields of the previous year and
-previous three years, and growing-season climate (mean Tmax, Tmin, RH, solar
-radiation, total rain, heat above 35 °C). Candidates: ridge, random forest,
-XGBoost; compared with last-year and 3-year-mean baselines on a temporal
-holdout, on Saudi rows only, and leave-one-country-out. Interval: split
-conformal on relative residuals (80% nominal), with coverage checked on the
-test years. The API applies the Maas-Hoffman salinity factor after the model
-when the user gives soil ECe.
+Rows: crop × country × harvest year (Saudi Arabia + 15 arid peers). Target:
+the change from last season, log(yield / last yield), on FAOSTAT yields with
+FAO-imputed values excluded. Features (yield path only): last season's change,
+the change before it, last season vs its 3-season mean, and the 8-season log
+trend. Model: mean of ridge, Huber and gradient boosting
+(`app/ml/yield_model.py`), so with no signal it falls back to last year's
+yield. Evaluation is rolling origin (each season predicted from earlier
+seasons only): validation 2006-2015 to compare designs, test 2016-latest,
+plus Saudi rows, per crop, leave-one-country-out and a year-block bootstrap of
+the gain over last year's yield. Season climate (NASA POWER) was tested and
+did not reduce held-out error, so it is not used. Interval: split conformal on
+relative validation errors (80% nominal), coverage checked on test years,
+widened by sqrt(steps) when forecasting more than one season ahead. The API
+applies the Maas-Hoffman salinity factor after the model when the user gives
+soil ECe. Regional level: the national forecast is scaled to the field's
+region (all 13 regions; chosen, or nearest to the map point) by the region's
+latest GASTAT yield divided by GASTAT's national yield, for wheat, barley and
+date palm, where that ratio beat the national yield in a 2018-2021 backtest.
+Tomato and potato regional figures did not, so those stay national. Data:
+`machine-learning/preprocessing/fetch_gastat.py` →
+`yield_prediction/gastat_regional_yields.csv`. See
+`machine-learning/yield_prediction/EVALUATION.md`.
 
 ## Land analysis
 NDVI ≥ 0.40 dense vegetation; 0.20-0.40 sparse vegetation; NDWI > 0.20 water.
