@@ -86,3 +86,23 @@ def public_config():
         "center": [settings.pilot_lat, settings.pilot_lon],
         "elevation_m": settings.pilot_elevation_m,
     }
+
+
+# TEMPORARY: timing probe for Sentinel-2 land analysis on Vercel previews only.
+import os as _os  # noqa: E402
+
+if _os.environ.get("VERCEL_ENV") == "preview":
+    from datetime import date as _date, timedelta as _td
+
+    @app.get("/api/_diag/land", include_in_schema=False)
+    def _diag_land(lat: float = 26.33, lon: float = 43.97, half: float = 1000):
+        from app.services import land
+
+        t0 = time.monotonic()
+        try:
+            end = _date.today()
+            out = land.analyse_point(lat, lon, end - _td(days=60), end, half, 20)
+            out["overlay"] = {"png_len": len(out["overlay"]["png"])}
+            return {"ok": True, "seconds": round(time.monotonic() - t0, 2), "out": out}
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "seconds": round(time.monotonic() - t0, 2), "error": repr(e)}
