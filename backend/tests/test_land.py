@@ -1,6 +1,22 @@
-import numpy as np
+from pathlib import Path
 
-from app.services.land import class_shares, classify, indices, overlay_png
+import numpy as np
+import pytest
+
+from app.services.land import (
+    BANDS,
+    _box_mean,
+    built_up_model,
+    class_shares,
+    classify,
+    indices,
+    overlay_png,
+    pixel_features,
+    reflectance,
+    refine_built_up,
+)
+
+PATCHES = Path(__file__).with_name("data_land_patches.npz")
 
 
 def test_indices_and_classes():
@@ -29,10 +45,10 @@ def test_analyse_point_reads_bands_in_parallel(monkeypatch):
 
     from app.services import land
 
-    scene = land.Scene("S2X_TEST", "2026-10-14T07:52:30Z", 0.1, {k: k for k in ("red", "nir", "green", "swir16", "scl")})
+    scene = land.Scene("S2X_TEST", "2026-10-14T07:52:30Z", 0.1, {k: k for k in (*BANDS, "scl")})
     monkeypatch.setattr(land, "find_scene", lambda *a, **k: scene)
     # 0.30 nir, 0.10 red -> dense vegetation everywhere (DN = refl * 10000 + 1000)
-    dn = {"red": 2000, "nir": 4000, "green": 1800, "swir16": 2500, "scl": 4}
+    dn = {"blue": 1600, "red": 2000, "nir": 4000, "green": 1800, "swir16": 2500, "swir22": 2200, "scl": 4}
     seen = []
 
     def fake_read(href, lon, lat, half, shape):
@@ -41,7 +57,45 @@ def test_analyse_point_reads_bands_in_parallel(monkeypatch):
 
     monkeypatch.setattr(land, "_read_window", fake_read)
     out = land.analyse_point(26.33, 43.97, date(2026, 9, 1), date(2026, 11, 1), half_size_m=500)
-    assert sorted(h for h, _ in seen) == ["green", "nir", "red", "scl", "swir16"]
+    assert sorted(h for h, _ in seen) == sorted((*BANDS, "scl"))
     assert all(s == (100, 100) for _, s in seen)
     assert out["vegetation_cover"] == 1.0 and out["valid_pixel_share"] == 1.0
     assert set(out["timing_s"]) == {"search", "read", "total"}
+
+
+def test_box_mean_matches_direct_mean():
+    a = np.arange(49, dtype="float32").reshape(7, 7)
+    assert np.isclose(_box_mean(a, 3)[3, 3], a[2:5, 2:5].mean())
+    assert pixel_features(*(np.full((5, 5), 0.2, "float32") for _ in BANDS)).shape == (5, 5, 16)
+
+
+@pytest.fixture
+def repo_built_model(monkeypatch):
+    """The committed built-up model (tests otherwise point models_dir at a temp dir)."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "models_dir", Path(__file__).resolve().parents[2] / "machine-learning" / "saved_models")
+    built_up_model.cache_clear()
+    yield built_up_model()
+    built_up_model.cache_clear()
+
+
+def _built_share(name: str, refine: bool) -> float:
+    z = np.load(PATCHES)
+    refl = {b: reflectance(z[f"{name}_{b}"].astype("float32"), str(z[f"{name}_date"])) for b in BANDS}
+    idx = indices(refl["red"], refl["nir"], refl["green"], refl["swir16"])
+    cls = classify(idx["ndvi"], idx["ndwi"], idx["ndbi"])
+    if refine:
+        model, meta = built_up_model()
+        cls = refine_built_up(cls, pixel_features(*(refl[b] for b in BANDS)), model, meta["threshold"])
+    return float((cls == 3).mean())
+
+
+def test_built_up_model_fixes_bright_desert(repo_built_model):
+    assert repo_built_model is not None
+    # Real 640 m Sentinel-2 patches (16 June 2026) that the model never saw in training.
+    # Open desert south-west of Buraydah: WorldCover says 100% bare.
+    assert _built_share("desert", refine=False) > 0.8  # the old NDBI rule calls it built-up
+    assert _built_share("desert", refine=True) < 0.05
+    # Town centre (WorldCover >99% built-up): the model must still find it.
+    assert _built_share("town", refine=True) > 0.7

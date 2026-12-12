@@ -5,7 +5,7 @@
 | Crop yield | Training pipeline ready; needs data download | `yield_prediction/train.py` |
 | Water requirement | Implemented, tested against FAO-56 examples | `backend/app/services/water.py` |
 | Crop recommendation | Rule-based (no labelled Saudi data yet) | `crop_recommendation/README.md` |
-| Land classification | Rule-based Sentinel-2 indices | `land_classification/README.md` |
+| Land classification | Index rules for water/vegetation + trained built-up vs desert model (WorldCover labels) | `land_classification/README.md` |
 
 ## Train the yield model
 

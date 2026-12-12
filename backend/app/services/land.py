@@ -4,25 +4,30 @@ Finds the least cloudy Sentinel-2 L2A scene in a date window through the public
 Earth Search STAC catalogue (Element 84, AWS open data), reads a small window
 of the Cloud-Optimised GeoTIFFs directly, and computes spectral indices.
 
-The land-cover classes come from fixed index thresholds, not a trained model.
-They separate water, vegetation, built-up surfaces and bare ground reasonably
-in arid regions like Al-Qassim, but they cannot tell irrigated crops from
-natural vegetation, or bare farmland from desert, without labelled training
-samples. See docs/models.md.
+Water and vegetation come from fixed index thresholds. Built-up vs bare desert
+comes from a small gradient boosted classifier trained on ESA WorldCover labels
+(machine-learning/land_classification), because the NDBI rule called bright
+desert soil built-up. Irrigated crops vs natural vegetation, and bare farmland
+vs desert, still need labelled samples. See docs/models.md.
 """
 from __future__ import annotations
 
 import base64
 import io
+import json
+import logging
 import math
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
+from functools import lru_cache
 
 import numpy as np
 
 from app.core.config import settings
+
+log = logging.getLogger(__name__)
 
 CLASSES = [
     # id, key, label, RGBA colour for the map overlay
@@ -33,6 +38,51 @@ CLASSES = [
     (4, "bare", "Bare soil / desert", (217, 180, 120, 160)),
     (255, "nodata", "No data / cloud", (0, 0, 0, 0)),
 ]
+
+
+# Sentinel-2 L2A assets read for each analysis (Earth Search asset keys).
+BANDS = ("blue", "green", "red", "nir", "swir16", "swir22")
+BUILT_MODEL_FILE = "built_up_model.joblib"
+
+
+def reflectance(dn: np.ndarray, scene_date: str) -> np.ndarray:
+    """L2A digital numbers -> surface reflectance. Baseline 04.00+ adds a -1000 offset."""
+    offset = -1000 if scene_date >= "2022-01-25" else 0
+    return (dn + offset) / 10000
+
+
+def valid_mask(red_dn: np.ndarray, scl: np.ndarray | None) -> np.ndarray:
+    valid = red_dn > 0
+    if scl is not None:
+        # Sen2Cor scene classification: 3 shadow, 8-10 cloud/cirrus, 0-1 nodata/saturated.
+        valid &= ~np.isin(scl, [0, 1, 3, 8, 9, 10])
+    return valid
+
+
+@lru_cache(maxsize=1)
+def built_up_model():
+    """(model, metadata) for the built-up vs bare classifier, or None if absent."""
+    import joblib
+
+    path = settings.models_dir / BUILT_MODEL_FILE
+    meta = path.with_suffix(".json")
+    if not path.exists() or not meta.exists():
+        return None
+    try:
+        return joblib.load(path), json.loads(meta.read_text(encoding="utf-8"))
+    except Exception:  # e.g. a scikit-learn version that cannot read the pickle
+        log.exception("Built-up model failed to load; falling back to the NDBI rule")
+        return None
+
+
+def refine_built_up(cls: np.ndarray, feats: np.ndarray, model, threshold: float) -> np.ndarray:
+    """Re-decide built-up vs bare for pixels the index rules left as either."""
+    out = cls.copy()
+    m = np.isin(cls, (3, 4))
+    if m.any():
+        p = model.predict_proba(feats[m])[:, 1]
+        out[m] = np.where(p >= threshold, 3, 4)
+    return out
 
 
 class LandUnavailable(RuntimeError):
@@ -48,6 +98,49 @@ def indices(red: np.ndarray, nir: np.ndarray, green: np.ndarray, swir: np.ndarra
         return np.where(np.isfinite(out), out, np.nan)
 
     return {"ndvi": nd(nir, red), "ndwi": nd(green, nir), "ndbi": nd(swir, nir)}
+
+
+def _box_mean(a: np.ndarray, k: int) -> np.ndarray:
+    """Mean over a k x k neighbourhood (edge-padded), with an integral image."""
+    r = k // 2
+    p = np.pad(a, r, mode="edge").astype("float64")
+    c = np.pad(p.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+    h, w = a.shape
+    s = c[k:k + h, k:k + w] - c[:h, k:k + w] - c[k:k + h, :w] + c[:h, :w]
+    return (s / (k * k)).astype("float32")
+
+
+def _local_std(a: np.ndarray, k: int) -> np.ndarray:
+    m = _box_mean(a, k)
+    return np.sqrt(np.maximum(_box_mean(a * a, k) - m * m, 0)).astype("float32")
+
+
+FEATURE_NAMES = [
+    "blue", "green", "red", "nir", "swir16", "swir22",
+    "ndvi", "ndwi", "ndbi", "swir_ratio", "brightness",
+    "nir_std5", "nir_std11", "red_std5", "ndbi_std5", "brightness_mean11",
+]
+
+
+def pixel_features(blue, green, red, nir, swir16, swir22) -> np.ndarray:
+    """(H, W, F) feature stack for the built-up model, in FEATURE_NAMES order.
+
+    Spectral values plus local texture: towns are a patchwork of roofs, roads
+    and shade, while open desert is smooth at 50-110 m scale even when it is
+    as bright as concrete.
+    """
+    idx = indices(red, nir, green, swir16)
+    fill = lambda a: np.nan_to_num(a, nan=0.0).astype("float32")  # noqa: E731
+    bright = (blue + green + red + nir + swir16 + swir22) / 6
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratio = np.where(swir16 > 0, swir22 / swir16, 0)
+    ndbi = fill(idx["ndbi"])
+    feats = [
+        blue, green, red, nir, swir16, swir22,
+        fill(idx["ndvi"]), fill(idx["ndwi"]), ndbi, ratio, bright,
+        _local_std(nir, 5), _local_std(nir, 11), _local_std(red, 5), _local_std(ndbi, 5), _box_mean(bright, 11),
+    ]
+    return np.stack([np.asarray(f, dtype="float32") for f in feats], axis=-1)
 
 
 def classify(ndvi: np.ndarray, ndwi: np.ndarray, ndbi: np.ndarray, valid: np.ndarray | None = None) -> np.ndarray:
@@ -115,7 +208,7 @@ def find_scene(lat: float, lon: float, start: date, end: date, max_cloud: float 
     if not items:
         raise LandUnavailable("No Sentinel-2 scene under the cloud limit in that date window.")
     best = min(items, key=lambda it: it.properties.get("eo:cloud_cover", 100))
-    hrefs = {k: best.assets[k].href for k in ("red", "nir", "green", "swir16", "scl") if k in best.assets}
+    hrefs = {k: best.assets[k].href for k in (*BANDS, "scl") if k in best.assets}
     return Scene(best.id, best.properties.get("datetime", ""), best.properties.get("eo:cloud_cover", math.nan), hrefs)
 
 
@@ -161,30 +254,33 @@ def analyse_point(lat: float, lon: float, start: date, end: date, half_size_m: f
     scene = find_scene(lat, lon, start, end, max_cloud)
     t_search = time.monotonic() - t0
     # Every band covers the same ground at 10 m pixels, so the output shape is
-    # known up front and the five remote reads can run in parallel.
+    # known up front and the band reads (six bands plus SCL) run in parallel.
     side = max(1, int(round(2 * half_size_m / 10)))
     shape = (side, side)
-    keys = [k for k in ("red", "nir", "green", "swir16", "scl") if k in scene.hrefs]
+    keys = [k for k in (*BANDS, "scl") if k in scene.hrefs]
     try:
         with ThreadPoolExecutor(max_workers=len(keys)) as pool:
             futures = {k: pool.submit(_read_window, scene.hrefs[k], lon, lat, half_size_m, shape) for k in keys}
             got = {k: f.result() for k, f in futures.items()}
     except Exception as e:
         raise LandUnavailable(f"Reading Sentinel-2 imagery failed: {e}") from e
-    red, wgs_bounds = got["red"]
-    nir, green, swir = got["nir"][0], got["green"][0], got["swir16"][0]
+    wgs_bounds = got["red"][1]
     scl = got["scl"][0] if "scl" in got else None
     t_read = time.monotonic() - t0 - t_search
 
-    # L2A digital numbers -> reflectance. Baseline 04.00+ adds a -1000 offset.
-    offset = -1000 if scene.datetime >= "2022-01-25" else 0
-    bands = [(b + offset) / 10000 for b in (red, nir, green, swir)]
-    valid = red > 0
-    if scl is not None:
-        # Sen2Cor scene classification: 3 shadow, 8-10 cloud/cirrus, 0-1 nodata/saturated.
-        valid &= ~np.isin(scl, [0, 1, 3, 8, 9, 10])
-    idx = indices(*bands)
+    refl = {k: reflectance(got[k][0], scene.datetime) for k in BANDS if k in got}
+    valid = valid_mask(got["red"][0], scl)
+    idx = indices(refl["red"], refl["nir"], refl["green"], refl["swir16"])
     cls = classify(idx["ndvi"], idx["ndwi"], idx["ndbi"], valid)
+    loaded = built_up_model() if all(k in refl for k in BANDS) else None
+    if loaded:
+        model, meta = loaded
+        feats = pixel_features(*(refl[k] for k in BANDS))
+        cls = refine_built_up(cls, feats, model, meta["threshold"])
+        method = ("Index thresholds for water and vegetation (NDVI, NDWI); a gradient boosted classifier "
+                  f"({meta['version']}) trained on ESA WorldCover labels separates built-up from bare desert.")
+    else:
+        method = "Rule-based index thresholds (NDVI, NDWI, NDBI). Not a trained classifier."
     ndvi_valid = idx["ndvi"][cls != 255]
 
     def stat(f):
@@ -202,6 +298,6 @@ def analyse_point(lat: float, lon: float, start: date, end: date, half_size_m: f
         "classes": shares,
         "valid_pixel_share": round(float((cls != 255).mean()), 4),
         "overlay": {"png": overlay_png(cls), "bounds": [[south, west], [north, east]]},
-        "method": "Rule-based index thresholds (NDVI, NDWI, NDBI). Not a trained classifier.",
+        "method": method,
         "timing_s": {"search": round(t_search, 2), "read": round(t_read, 2), "total": round(time.monotonic() - t0, 2)},
     }

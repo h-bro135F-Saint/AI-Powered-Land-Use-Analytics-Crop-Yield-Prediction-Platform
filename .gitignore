@@ -16,5 +16,6 @@ data/external/**/*
 !data/**/.gitkeep
 machine-learning/saved_models/*
 !machine-learning/saved_models/.gitkeep
+!machine-learning/saved_models/built_up_model.*
 reports/*
 !reports/.gitkeep
