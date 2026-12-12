@@ -115,7 +115,7 @@ def find_scene(lat: float, lon: float, start: date, end: date, max_cloud: float 
     if not items:
         raise LandUnavailable("No Sentinel-2 scene under the cloud limit in that date window.")
     best = min(items, key=lambda it: it.properties.get("eo:cloud_cover", 100))
-    hrefs = {k: best.assets[k].href for k in ("red", "nir", "green", "swir16", "scl", "swir22", "blue") if k in best.assets}
+    hrefs = {k: best.assets[k].href for k in ("red", "nir", "green", "swir16", "scl") if k in best.assets}
     return Scene(best.id, best.properties.get("datetime", ""), best.properties.get("eo:cloud_cover", math.nan), hrefs)
 
 
