@@ -1,7 +1,7 @@
 {
   "model_name": "change_ensemble",
   "version": "yield-change-ens-20261212",
-  "trained_at": "2026-12-12T21:31:54.086399+00:00",
+  "trained_at": "2026-12-12T21:34:11.831187+00:00",
   "sklearn_version": "1.10.0",
   "target": "log(yield / last season's yield), clipped to \u00b10.5 when fitting",
   "members": [
@@ -14,6 +14,9 @@
     "growth_prev",
     "dev_from_3yr",
     "trend_8yr"
+  ],
+  "last_year_fallback_crops": [
+    "date_palm"
   ],
   "rows": 3173,
   "countries": [
@@ -82,10 +85,10 @@
     },
     "change_ensemble": {
       "n": 834,
-      "mae": 1.842,
-      "rmse": 5.131,
-      "r2": 0.953,
-      "mape_pct": 13.2
+      "mae": 1.817,
+      "rmse": 5.124,
+      "r2": 0.954,
+      "mape_pct": 13.0
     },
     "change_ensemble_climate": {
       "n": 834,
@@ -107,6 +110,13 @@
       "rmse": 5.077,
       "r2": 0.954,
       "mape_pct": 14.5
+    },
+    "change_ensemble_all_crops": {
+      "n": 834,
+      "mae": 1.842,
+      "rmse": 5.131,
+      "r2": 0.953,
+      "mape_pct": 13.2
     }
   },
   "validation_metrics": {
@@ -140,10 +150,10 @@
     },
     "change_ensemble": {
       "n": 932,
-      "mae": 1.822,
-      "rmse": 5.047,
+      "mae": 1.811,
+      "rmse": 5.057,
       "r2": 0.925,
-      "mape_pct": 12.5
+      "mape_pct": 12.3
     },
     "change_ensemble_climate": {
       "n": 932,
@@ -158,6 +168,13 @@
       "rmse": 5.049,
       "r2": 0.925,
       "mape_pct": 14.9
+    },
+    "change_ensemble_all_crops": {
+      "n": 932,
+      "mae": 1.822,
+      "rmse": 5.047,
+      "r2": 0.925,
+      "mape_pct": 12.5
     }
   },
   "saudi_test_metrics": {
@@ -191,10 +208,10 @@
     },
     "change_ensemble": {
       "n": 54,
-      "mae": 2.093,
-      "rmse": 4.167,
-      "r2": 0.896,
-      "mape_pct": 9.7
+      "mae": 2.051,
+      "rmse": 4.161,
+      "r2": 0.897,
+      "mape_pct": 9.3
     },
     "change_ensemble_climate": {
       "n": 54,
@@ -209,6 +226,13 @@
       "rmse": 4.136,
       "r2": 0.898,
       "mape_pct": 10.3
+    },
+    "change_ensemble_all_crops": {
+      "n": 54,
+      "mae": 2.093,
+      "rmse": 4.167,
+      "r2": 0.896,
+      "mape_pct": 9.7
     }
   },
   "leave_country_out": {
@@ -247,10 +271,10 @@
     "date_palm": {
       "model": {
         "n": 144,
-        "mae": 0.868,
-        "rmse": 1.536,
-        "r2": 0.964,
-        "mape_pct": 10.9
+        "mae": 0.725,
+        "rmse": 1.394,
+        "r2": 0.97,
+        "mape_pct": 9.8
       },
       "last_year": {
         "n": 144,
@@ -326,21 +350,21 @@
     }
   },
   "gain_vs_last_year": {
-    "mae_gain_t_ha": 0.104,
-    "mae_gain_pct": 5.3,
+    "mae_gain_t_ha": 0.129,
+    "mae_gain_pct": 6.6,
     "ci95_t_ha": [
-      0.017,
-      0.197
+      0.041,
+      0.221
     ],
     "years_won": 8,
     "years": 9
   },
   "gain_vs_last_year_saudi": {
-    "mae_gain_t_ha": 0.024,
-    "mae_gain_pct": 1.1,
+    "mae_gain_t_ha": 0.066,
+    "mae_gain_pct": 3.1,
     "ci95_t_ha": [
-      -0.132,
-      0.233
+      -0.077,
+      0.24
     ],
     "years_won": 3,
     "years": 9
@@ -348,7 +372,7 @@
   "beats_last_year_baseline": true,
   "interval": {
     "method": "split-conformal on rolling validation errors, relative",
-    "relative_q": 0.1927,
+    "relative_q": 0.1922,
     "nominal_coverage": 0.8,
     "test_coverage": 0.838
   },

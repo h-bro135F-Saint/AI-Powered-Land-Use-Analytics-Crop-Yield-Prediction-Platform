@@ -93,7 +93,10 @@ def predict(
         row = trend_features(hist, year)
         if row is None:
             raise KeyError(f"Not enough recent Saudi yield history for '{crop}'.")
-        hist[year] = float(model.predict(pd.DataFrame([row]))[0])
+        if crop in meta.get("last_year_fallback_crops", []):
+            hist[year] = row["yield_lag1"]  # change model did not beat last year's yield for this crop
+        else:
+            hist[year] = float(model.predict(pd.DataFrame([row]))[0])
         steps += 1
     national = hist[target]
     region_name, region_how = resolve_region(region, lat, lon)

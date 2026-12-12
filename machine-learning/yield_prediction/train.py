@@ -270,7 +270,21 @@ def main() -> None:
         print(f"{name:40s} valid MAE {report['validation'][name]['mae']:.3f}  test MAE {report['test'][name]['mae']:.3f}  RMSE {report['test'][name]['rmse']:.3f}")
     report["test"]["baseline_3yr_mean"] = metrics(test[TARGET], test["yield_lag3_mean"])
 
-    sel = preds[SELECTED]
+    # Per-crop fallback, decided on validation years only: where the change model does not
+    # beat last year's yield for a crop, the API uses last year's yield for that crop.
+    pure = preds[SELECTED]
+    fallback = sorted(
+        c for c, g in valid.groupby("crop")
+        if np.mean(np.abs(g[TARGET] - pure[g.index])) >= np.mean(np.abs(g[TARGET] - g["yield_lag1"]))
+    )
+    sel = pure.copy()
+    fb = df["crop"].isin(fallback)
+    sel[fb] = df.loc[fb, "yield_lag1"]
+    preds[SELECTED] = sel
+    for block, rows in (("validation", valid), ("test", test), ("saudi_test", test[test["iso3"] == "SAU"])):
+        report[block][f"{SELECTED}_all_crops"] = report[block][SELECTED]
+        report[block][SELECTED] = metrics(rows[TARGET], sel[rows.index])
+    print(f"Last-year fallback (validation) for: {fallback}; test MAE with fallback {report['test'][SELECTED]['mae']}")
     sig = bootstrap_gain(test, sel[test.index])
     sig_sau = bootstrap_gain(test[test["iso3"] == "SAU"], sel[test[test["iso3"] == "SAU"].index])
     per_crop = {}
@@ -335,6 +349,7 @@ def main() -> None:
         "target": "log(yield / last season's yield), clipped to ±0.5 when fitting",
         "members": list(members()),
         "features": TREND_FEATURES,
+        "last_year_fallback_crops": fallback,
         "rows": int(len(df)),
         "countries": sorted(df["country"].unique().tolist()),
         "crops": sorted(df["crop"].unique().tolist()),
@@ -408,6 +423,9 @@ persistence there and differ from each other by less than the noise; the three-m
 boosting) was chosen for robustness. Season climate (NASA POWER, one point per country) was tested as anomalies and
 did not lower RMSE in validation or test, so it is not used. The previous model (ridge on yield level + climate)
 is shown for comparison on the same rows.
+For {', '.join(meta['last_year_fallback_crops']) or 'no crop'} the change model did not beat last year's yield in the validation
+years, so the selected model uses last year's yield for that crop (row `{meta['model_name']}`; the row
+`{meta['model_name']}_all_crops` is the same model without this fallback).
 
 ## Validation years (rolling origin)
 {table(meta['validation_metrics'])}

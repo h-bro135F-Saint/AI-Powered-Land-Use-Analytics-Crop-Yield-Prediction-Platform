@@ -7,11 +7,11 @@ Evaluation: rolling origin: each season predicted by a model trained on earlier 
 
 ## Verdict
 
-On the test years the model's MAE is **1.842 t/ha against 1.946 for "same as last year"**
-(5.3% lower), and RMSE 5.131 against 5.782. Resampling whole years, the 95% interval
-for the MAE gain is 0.017 to 0.197 t/ha; the model wins in 8 of 9 test years.
+On the test years the model's MAE is **1.817 t/ha against 1.946 for "same as last year"**
+(6.6% lower), and RMSE 5.124 against 5.782. Resampling whole years, the 95% interval
+for the MAE gain is 0.041 to 0.221 t/ha; the model wins in 8 of 9 test years.
 Beats the last-year baseline (gain interval above zero): **True**.
-On the Saudi rows: MAE gain 0.024 t/ha (1.1%), 95% interval -0.132 to 0.233,
+On the Saudi rows: MAE gain 0.066 t/ha (3.1%), 95% interval -0.077 to 0.24,
 won 3 of 9 years. That is few rows, so read it as "not worse", not as proof of a Saudi gain.
 
 The gain is modest because year-to-year changes in national yields are mostly noise. What the model
@@ -25,6 +25,9 @@ persistence there and differ from each other by less than the noise; the three-m
 boosting) was chosen for robustness. Season climate (NASA POWER, one point per country) was tested as anomalies and
 did not lower RMSE in validation or test, so it is not used. The previous model (ridge on yield level + climate)
 is shown for comparison on the same rows.
+For date_palm the change model did not beat last year's yield in the validation
+years, so the selected model uses last year's yield for that crop (row `change_ensemble`; the row
+`change_ensemble_all_crops` is the same model without this fallback).
 
 ## Validation years (rolling origin)
 | Model | n | MAE (t/ha) | RMSE | R² | MAPE % |
@@ -33,9 +36,10 @@ is shown for comparison on the same rows.
 | change_ridge | 932 | 1.819 | 5.039 | 0.925 | 12.5 |
 | change_huber | 932 | 1.817 | 5.054 | 0.925 | 12.5 |
 | change_hgb | 932 | 1.855 | 5.112 | 0.923 | 12.7 |
-| **change_ensemble** | 932 | 1.822 | 5.047 | 0.925 | 12.5 |
+| **change_ensemble** | 932 | 1.811 | 5.057 | 0.925 | 12.3 |
 | change_ensemble_climate | 932 | 1.805 | 5.095 | 0.924 | 12.3 |
 | level_ridge_climate (previous model) | 932 | 1.882 | 5.049 | 0.925 | 14.9 |
+| change_ensemble_all_crops | 932 | 1.822 | 5.047 | 0.925 | 12.5 |
 
 ## Test years (rolling origin)
 | Model | n | MAE (t/ha) | RMSE | R² | MAPE % |
@@ -44,16 +48,17 @@ is shown for comparison on the same rows.
 | change_ridge | 834 | 1.859 | 5.09 | 0.954 | 13.3 |
 | change_huber | 834 | 1.86 | 5.111 | 0.954 | 13.3 |
 | change_hgb | 834 | 1.844 | 5.237 | 0.951 | 13.1 |
-| **change_ensemble** | 834 | 1.842 | 5.131 | 0.953 | 13.2 |
+| **change_ensemble** | 834 | 1.817 | 5.124 | 0.954 | 13.0 |
 | change_ensemble_climate | 834 | 1.917 | 5.208 | 0.952 | 13.3 |
 | level_ridge_climate (previous model) | 834 | 1.978 | 5.051 | 0.955 | 17.3 |
 | baseline_3yr_mean | 834 | 2.129 | 5.077 | 0.954 | 14.5 |
+| change_ensemble_all_crops | 834 | 1.842 | 5.131 | 0.953 | 13.2 |
 
 ## Per crop, test years
 | Crop | n | Model MAE | Last-year MAE | Model RMSE | Last-year RMSE |
 |---|---:|---:|---:|---:|---:|
 | barley | 135 | 0.527 | 0.534 | 1.385 | 1.479 |
-| date_palm | 144 | 0.868 | 0.725 | 1.536 | 1.394 |
+| date_palm | 144 | 0.725 | 0.725 | 1.394 | 1.394 |
 | onion | 135 | 1.636 | 1.882 | 3.47 | 3.959 |
 | potato | 144 | 2.329 | 2.509 | 5.661 | 6.424 |
 | tomato | 144 | 5.082 | 5.384 | 10.214 | 11.529 |
@@ -66,9 +71,10 @@ is shown for comparison on the same rows.
 | change_ridge | 54 | 2.166 | 4.175 | 0.896 | 10.1 |
 | change_huber | 54 | 2.12 | 4.145 | 0.897 | 9.9 |
 | change_hgb | 54 | 2.029 | 4.208 | 0.894 | 9.4 |
-| **change_ensemble** | 54 | 2.093 | 4.167 | 0.896 | 9.7 |
+| **change_ensemble** | 54 | 2.051 | 4.161 | 0.897 | 9.3 |
 | change_ensemble_climate | 54 | 2.202 | 4.329 | 0.888 | 10.3 |
 | level_ridge_climate (previous model) | 54 | 2.187 | 4.136 | 0.898 | 10.3 |
+| change_ensemble_all_crops | 54 | 2.093 | 4.167 | 0.896 | 9.7 |
 
 ## Leave-one-country-out
 | Model | n | MAE (t/ha) | RMSE | R² | MAPE % |
@@ -77,7 +83,7 @@ is shown for comparison on the same rows.
 | **change_ensemble** | 3173 | 1.644 | 4.393 | 0.946 | 13.0 |
 
 ## Prediction interval
-split-conformal on rolling validation errors, relative: ±19.3% of the prediction for 80% nominal coverage.
+split-conformal on rolling validation errors, relative: ±19.2% of the prediction for 80% nominal coverage.
 Coverage on the test years: 83.8%.
 
 ## Regional level: all 13 regions (GASTAT)
