@@ -176,7 +176,7 @@ def yield_model():
 @router.post("/yield/predict", tags=["yield"])
 def yield_predict(body: YieldIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     try:
-        out = yield_service.predict(body.crop, body.latitude, body.longitude, body.area_ha, body.harvest_year, body.soil_ece)
+        out = yield_service.predict(body.crop, body.latitude, body.longitude, body.area_ha, body.harvest_year, body.soil_ece, body.region)
     except yield_service.ModelNotTrained as e:
         raise HTTPException(503, str(e)) from e
     except weather.WeatherUnavailable as e:
@@ -184,7 +184,7 @@ def yield_predict(body: YieldIn, user: User = Depends(current_user), db: Session
     except KeyError as e:
         raise HTTPException(422, str(e.args[0])) from e
     if body.save:
-        a = save_analysis(db, user, "yield", f"Yield: {out['name_en']}, {body.area_ha} ha", body, out, out["model"]["version"])
+        a = save_analysis(db, user, "yield", f"Yield: {out['name_en']}, {body.area_ha} ha, {out['region']['name']}", body, out, out["model"]["version"])
         out["analysis_id"] = a.id
     return out
 

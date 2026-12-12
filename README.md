@@ -84,6 +84,7 @@ cd backend && python -m pytest
 ## Data sources
 * NASA POWER, https://power.larc.nasa.gov (daily and monthly agro-climatology)
 * FAOSTAT QCL, https://www.fao.org/faostat (crop yields; FAO-imputed values excluded)
+* GASTAT agricultural statistics, https://www.stats.gov.sa (regional crop area and production, 2017-2025)
 * Sentinel-2 L2A, Copernicus, served as Cloud-Optimised GeoTIFFs by Earth Search on AWS Open Data
 * Allen et al. (1998), FAO Irrigation and Drainage Paper 56
 * Ayers & Westcot (1985), FAO Irrigation and Drainage Paper 29 Rev.1 (Maas & Hoffman salinity data)

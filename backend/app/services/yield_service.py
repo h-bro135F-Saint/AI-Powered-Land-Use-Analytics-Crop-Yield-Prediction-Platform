@@ -16,6 +16,7 @@ import joblib
 import pandas as pd
 
 from app.core.config import settings
+from app.ml.regions import REGIONS, resolve_region
 from app.ml.yield_features import FAOSTAT_ITEMS, SEASON_MONTHS, trend_features
 from app.services.crops import get_crop
 from app.services.suitability import salinity_yield_potential
@@ -45,7 +46,11 @@ def model_info() -> dict:
         _, meta = _load(settings.models_dir)
     except ModelNotTrained as e:
         return {"trained": False, "message": str(e)}
-    return {"trained": True, **{k: v for k, v in meta.items() if k != "saudi_history"}}
+    return {"trained": True, "regions": regions(), **{k: v for k, v in meta.items() if k != "saudi_history"}}
+
+
+def regions() -> list[dict]:
+    return [{"name": n, "name_ar": ar, "zone": z} for n, (ar, z, _, _) in REGIONS.items()]
 
 
 def supported_crops() -> list[str]:
@@ -59,14 +64,16 @@ def predict(
     area_ha: float,
     harvest_year: int | None = None,
     soil_ece: float | None = None,
+    region: str | None = None,
 ) -> dict:
     """Expected yield for `crop` in `harvest_year`.
 
     The model reads the recent Saudi FAOSTAT yield path and predicts the change
     from the latest season. Beyond the season after the latest FAOSTAT year it
     is applied step by step, and the interval widens by sqrt(steps).
-    lat/lon are kept for the API contract and the saved analysis; the current
-    model does not use location (season climate did not improve held-out error).
+    The national forecast is then scaled to the region (chosen, or nearest to
+    lat/lon) by GASTAT's latest region/national yield ratio, for crops where
+    that ratio beat the national yield in backtests.
     """
     if crop not in SEASON_MONTHS:
         raise KeyError(f"No yield model for '{crop}'. Supported: {', '.join(supported_crops())}")
@@ -88,7 +95,21 @@ def predict(
             raise KeyError(f"Not enough recent Saudi yield history for '{crop}'.")
         hist[year] = float(model.predict(pd.DataFrame([row]))[0])
         steps += 1
-    y_hat = hist[target]
+    national = hist[target]
+    region_name, region_how = resolve_region(region, lat, lon)
+    ar, zone, *_ = REGIONS[region_name]
+    rf = meta.get("regional_factors", {}).get(crop, {}).get(region_name)
+    if rf:
+        factor = rf["factor"]
+        region_note = f"Scaled by {region_name}'s yield relative to the national yield in GASTAT {rf['year']} (× {factor})."
+    else:
+        factor = 1.0
+        region_note = (
+            f"No regional scaling for {profile.name_en} in {region_name}: "
+            + ("GASTAT's regional figures for this crop did not predict better than the national yield."
+               if crop not in meta.get("regional_factors", {}) else "too little of this crop is grown there to estimate a regional level.")
+        )
+    y_hat = national * factor
 
     q = meta["interval"]["relative_q"] * math.sqrt(steps)
     lo, hi = max(y_hat * (1 - q), 0.0), y_hat * (1 + q)
@@ -108,6 +129,9 @@ def predict(
         "production_interval_t": [round(adj_lo * area_ha, 1), round(adj_hi * area_ha, 1)],
         "area_ha": area_ha,
         "model_yield_t_ha": round(y_hat, 2),
+        "national_yield_t_ha": round(national, 2),
+        "region": {"name": region_name, "name_ar": ar, "zone": zone, "chosen_by": region_how, "factor": factor,
+                   "factor_year": rf["year"] if rf else None},
         "salinity_adjustment": round(salinity_factor, 3),
         "inputs_used": {
             **{k: round(v, 3) for k, v in row.items()},
@@ -123,10 +147,11 @@ def predict(
             "baseline_test_metrics": meta["test_metrics"].get("baseline_last_year"),
         },
         "caveats": [
-            "Trained on FAOSTAT national yields, so this is a national-level expectation from the recent "
-            "yield trend, not a measurement of this field. Field yields vary widely with management, "
+            "Trained on FAOSTAT national yields and scaled to the region with GASTAT statistics, so this is a "
+            "regional expectation from the recent yield trend, not a measurement of this field. Field yields vary widely with management, "
             "variety, irrigation and soil.",
             f"Forecast {steps} season(s) after the latest FAOSTAT year ({last_year}).",
+            region_note,
             "The salinity adjustment uses the Maas-Hoffman response and is applied after the model.",
         ],
     }

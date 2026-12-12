@@ -82,6 +82,7 @@ class YieldIn(Location):
     area_ha: float = Field(gt=0, le=100000)
     harvest_year: int | None = Field(default=None, ge=2001, le=2100)
     soil_ece: float | None = Field(default=None, ge=0, le=60)
+    region: str | None = Field(default=None, max_length=40, description="Saudi administrative region; default: nearest to the point")
     save: bool = True
 
 

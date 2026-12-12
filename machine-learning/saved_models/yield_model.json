@@ -1,7 +1,7 @@
 {
   "model_name": "change_ensemble",
   "version": "yield-change-ens-20261212",
-  "trained_at": "2026-12-12T21:25:49.494550+00:00",
+  "trained_at": "2026-12-12T21:31:54.086399+00:00",
   "sklearn_version": "1.10.0",
   "target": "log(yield / last season's yield), clipped to \u00b10.5 when fitting",
   "members": [
@@ -474,8 +474,254 @@
       "2024": 6.3497
     }
   },
+  "regional_factors": {
+    "barley": {
+      "Al-Baha": {
+        "factor": 0.716,
+        "year": 2020,
+        "years": 3
+      },
+      "Al-Jouf": {
+        "factor": 1.334,
+        "year": 2020,
+        "years": 3
+      },
+      "Asir": {
+        "factor": 0.524,
+        "year": 2020,
+        "years": 3
+      },
+      "Eastern Province": {
+        "factor": 0.903,
+        "year": 2021,
+        "years": 4
+      },
+      "Hail": {
+        "factor": 1.528,
+        "year": 2021,
+        "years": 4
+      },
+      "Jazan": {
+        "factor": 0.693,
+        "year": 2021,
+        "years": 4
+      },
+      "Madinah": {
+        "factor": 0.739,
+        "year": 2020,
+        "years": 3
+      },
+      "Makkah": {
+        "factor": 0.451,
+        "year": 2021,
+        "years": 4
+      },
+      "Najran": {
+        "factor": 0.9,
+        "year": 2020,
+        "years": 3
+      },
+      "Qassim": {
+        "factor": 0.857,
+        "year": 2021,
+        "years": 4
+      },
+      "Riyadh": {
+        "factor": 1.404,
+        "year": 2021,
+        "years": 4
+      },
+      "Tabuk": {
+        "factor": 1.046,
+        "year": 2020,
+        "years": 3
+      }
+    },
+    "date_palm": {
+      "Al-Baha": {
+        "factor": 0.449,
+        "year": 2025,
+        "years": 7
+      },
+      "Al-Jouf": {
+        "factor": 0.903,
+        "year": 2025,
+        "years": 7
+      },
+      "Asir": {
+        "factor": 0.88,
+        "year": 2025,
+        "years": 7
+      },
+      "Eastern Province": {
+        "factor": 1.113,
+        "year": 2025,
+        "years": 7
+      },
+      "Hail": {
+        "factor": 0.936,
+        "year": 2025,
+        "years": 7
+      },
+      "Madinah": {
+        "factor": 0.896,
+        "year": 2025,
+        "years": 7
+      },
+      "Makkah": {
+        "factor": 0.92,
+        "year": 2025,
+        "years": 7
+      },
+      "Najran": {
+        "factor": 1.069,
+        "year": 2025,
+        "years": 7
+      },
+      "Northern Borders": {
+        "factor": 0.645,
+        "year": 2021,
+        "years": 2
+      },
+      "Qassim": {
+        "factor": 0.997,
+        "year": 2025,
+        "years": 7
+      },
+      "Riyadh": {
+        "factor": 1.111,
+        "year": 2025,
+        "years": 7
+      },
+      "Tabuk": {
+        "factor": 0.959,
+        "year": 2025,
+        "years": 7
+      }
+    },
+    "wheat": {
+      "Al-Baha": {
+        "factor": 0.845,
+        "year": 2025,
+        "years": 7
+      },
+      "Al-Jouf": {
+        "factor": 1.131,
+        "year": 2025,
+        "years": 7
+      },
+      "Asir": {
+        "factor": 0.755,
+        "year": 2025,
+        "years": 7
+      },
+      "Eastern Province": {
+        "factor": 0.902,
+        "year": 2025,
+        "years": 7
+      },
+      "Hail": {
+        "factor": 1.069,
+        "year": 2025,
+        "years": 7
+      },
+      "Jazan": {
+        "factor": 0.905,
+        "year": 2025,
+        "years": 7
+      },
+      "Madinah": {
+        "factor": 0.755,
+        "year": 2025,
+        "years": 7
+      },
+      "Makkah": {
+        "factor": 0.755,
+        "year": 2025,
+        "years": 7
+      },
+      "Najran": {
+        "factor": 0.767,
+        "year": 2025,
+        "years": 7
+      },
+      "Qassim": {
+        "factor": 1.042,
+        "year": 2025,
+        "years": 7
+      },
+      "Riyadh": {
+        "factor": 0.906,
+        "year": 2025,
+        "years": 7
+      },
+      "Tabuk": {
+        "factor": 1.102,
+        "year": 2025,
+        "years": 7
+      }
+    }
+  },
+  "regional_evaluation": {
+    "barley": {
+      "survey years 2018-2021": {
+        "n": 30,
+        "national_err_pct": 34.3,
+        "regional_err_pct": 9.9
+      }
+    },
+    "date_palm": {
+      "survey years 2018-2021": {
+        "n": 34,
+        "national_err_pct": 13.7,
+        "regional_err_pct": 4.6
+      },
+      "2023-2025": {
+        "n": 33,
+        "national_err_pct": 14.7,
+        "regional_err_pct": 0.1
+      }
+    },
+    "potato": {
+      "survey years 2018-2021": {
+        "n": 15,
+        "national_err_pct": 18.2,
+        "regional_err_pct": 18.9
+      },
+      "2023-2025": {
+        "n": 21,
+        "national_err_pct": 4.7,
+        "regional_err_pct": 4.3
+      }
+    },
+    "tomato": {
+      "survey years 2018-2021": {
+        "n": 32,
+        "national_err_pct": 13.3,
+        "regional_err_pct": 19.8
+      },
+      "2023-2025": {
+        "n": 36,
+        "national_err_pct": 7.4,
+        "regional_err_pct": 4.1
+      }
+    },
+    "wheat": {
+      "survey years 2018-2021": {
+        "n": 36,
+        "national_err_pct": 24.0,
+        "regional_err_pct": 12.3
+      },
+      "2023-2025": {
+        "n": 36,
+        "national_err_pct": 15.0,
+        "regional_err_pct": 8.6
+      }
+    }
+  },
   "sources": [
     "FAOSTAT QCL (non-imputed yields)",
+    "GASTAT Agricultural Production Survey 2018-2021 and Agricultural Statistics 2023-2025 (regional level)",
     "NASA POWER monthly (climate comparison only)"
   ]
 }

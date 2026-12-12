@@ -80,13 +80,38 @@ is shown for comparison on the same rows.
 split-conformal on rolling validation errors, relative: ±19.3% of the prediction for 80% nominal coverage.
 Coverage on the test years: 83.8%.
 
+## Regional level: all 13 regions (GASTAT)
+The national forecast is scaled to the field's region with GASTAT's regional statistics (Agricultural Production
+Survey 2018-2021, Agricultural Statistics 2023-2025; reference years 2017, 2018, 2020, 2021, 2023-2025), covering the
+centre (Riyadh, Qassim), east (Eastern Province), west (Makkah, Madinah), north (Tabuk, Hail, Al-Jouf, Northern
+Borders) and south (Asir, Jazan, Najran, Al-Baha). Factor = the region's latest yield divided by GASTAT's national
+yield in the same year. Backtest: each region-year predicted from earlier years only, error as |log(pred/actual)| in %.
+
+| Crop | Years | n | National yield error % | Regional factor error % |
+|---|---|---:|---:|---:|
+| barley | survey years 2018-2021 | 30 | 34.3 | 9.9 |
+| date_palm | survey years 2018-2021 | 34 | 13.7 | 4.6 |
+| date_palm | 2023-2025 | 33 | 14.7 | 0.1 |
+| potato | survey years 2018-2021 | 15 | 18.2 | 18.9 |
+| potato | 2023-2025 | 21 | 4.7 | 4.3 |
+| tomato | survey years 2018-2021 | 32 | 13.3 | 19.8 |
+| tomato | 2023-2025 | 36 | 7.4 | 4.1 |
+| wheat | survey years 2018-2021 | 36 | 24.0 | 12.3 |
+| wheat | 2023-2025 | 36 | 15.0 | 8.6 |
+
+A factor is used only for crops where it beat the national yield in the 2018-2021 survey years
+(barley, date_palm, wheat). For the other crops the regional figures did not predict better than the national one, so the
+national forecast is used for every region. GASTAT's 2024-2025 regional yields repeat 2023's per-region rates for
+many regions, so the 2023-2025 rows overstate how well the latest ratio does; the 2018-2021 rows are the fair test.
+Regions with under 50 ha of a crop (or 20,000 fruitful palms) are left at the national level.
+
 ## Data that was considered and not added
 * **Sentinel-2 vegetation indices.** Sentinel-2 Level-2A covers Saudi Arabia from about 2017, which gives at
   most 7–8 seasons per country against FAOSTAT's national yields: too few to train on, and too few to show a gain
   over last year's yield on held-out years. It becomes useful once field- or region-level yields are available to
   pair it with.
-* **Regional Saudi statistics (GASTAT / MEWA).** Published regional crop statistics cover only recent years,
-  so they can't be backtested over the same years yet. They are the best next source for an Al-Qassim-specific level.
+* **Regional year-to-year change.** GASTAT regional series have 7 years with a gap in 2019 and 2022 and a method change in
+  2023, too short to train a regional change model; they are used for the regional level only.
 
 ## Limitations
 * Targets are national yields from FAOSTAT, so the model predicts a national-level expectation, not a field yield.

@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -59,7 +60,9 @@ TARGET = "yield_t_ha"
 SEED = 42
 CLIMATE = ["season_tmax", "season_tmin", "season_rh", "season_solar", "season_precip_mm", "hot_days_proxy"]
 CLIMATE_ANOM = [c + "_anom" for c in CLIMATE]
-SELECTED = "change_ensemble"  # design fixed before looking at the test years; see EVALUATION.md
+SELECTED = "change_ensemble"
+REGIONAL_CSV = ROOT / "machine-learning" / "yield_prediction" / "gastat_regional_yields.csv"
+MIN_REGION_AREA_HA, MIN_REGION_TREES = 50, 20000  # smaller regional crops are too noisy to estimate a level  # design fixed before looking at the test years; see EVALUATION.md
 
 
 # ---- data --------------------------------------------------------------------
@@ -179,6 +182,54 @@ def bootstrap_gain(df: pd.DataFrame, pred: pd.Series, reps: int = 2000) -> dict:
     }
 
 
+# ---- regional level (GASTAT) -----------------------------------------------
+def regional_frame(csv: Path) -> pd.DataFrame:
+    d = pd.read_csv(csv)
+    nat = d[d["region"] == "Total"].set_index(["crop", "year"])["yield"]
+    r = d[d["region"] != "Total"].copy()
+    r["national"] = [nat.get((c, y)) for c, y in zip(r["crop"], r["year"])]
+    r = r[r["national"].notna()]
+    r = r[(r["area_ha"].fillna(0) >= MIN_REGION_AREA_HA) | (r["trees_fruitful"].fillna(0) >= MIN_REGION_TREES)]
+    r["log_ratio"] = np.log(r["yield"] / r["national"])
+    return r.sort_values(["crop", "region", "year"])
+
+
+def evaluate_regional(r: pd.DataFrame) -> dict:
+    """Predict each region's yield in year t two ways, using only earlier GASTAT years:
+    the national yield of year t (what the app did before), and the national yield
+    times the region's latest ratio to the national yield. Errors are |log(pred/actual)|
+    in %, so crops in t/ha and date palm in kg/tree are comparable. The national yield
+    of year t is taken as known, so this isolates the regional part of the error."""
+    rows = []
+    for (crop, region), g in r.groupby(["crop", "region"]):
+        for i in range(1, len(g)):
+            t, prev = g.iloc[i], g.iloc[:i]
+            rows.append({"crop": crop, "year": int(t["year"]), "err_national": abs(math.log(t["national"] / t["yield"])),
+                         "err_regional": abs(prev["log_ratio"].iloc[-1] - t["log_ratio"])})
+    x = pd.DataFrame(rows)
+    out = {}
+    for crop, g in x.groupby("crop"):
+        out[crop] = {}
+        for label, sub in (("survey years 2018-2021", g[g["year"] <= 2021]), ("2023-2025", g[g["year"] >= 2023])):
+            if len(sub):
+                out[crop][label] = {"n": int(len(sub)), "national_err_pct": round(float(sub["err_national"].mean() * 100), 1),
+                                    "regional_err_pct": round(float(sub["err_regional"].mean() * 100), 1)}
+    return out
+
+
+def regional_factors(r: pd.DataFrame, evaluation: dict) -> dict:
+    """Latest ratio region/national for crops where it beat the national yield in the
+    2018-2021 survey years (the years with real year-to-year survey changes)."""
+    use = {c for c, e in evaluation.items() if (k := e.get("survey years 2018-2021")) and k["regional_err_pct"] < k["national_err_pct"]}
+    out = {}
+    for (crop, region), g in r.groupby(["crop", "region"]):
+        if crop not in use:
+            continue
+        last = g.iloc[-1]
+        out.setdefault(crop, {})[region] = {"factor": round(float(math.exp(last["log_ratio"])), 3), "year": int(last["year"]), "years": int(len(g))}
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--fetch", action="store_true", help="download FAOSTAT first")
@@ -264,6 +315,13 @@ def main() -> None:
 
     final = YieldChangeEnsemble(members()).fit(df, df[TARGET].to_numpy())
 
+    regional_eval, factors = {}, {}
+    if REGIONAL_CSV.exists():
+        rf = regional_frame(REGIONAL_CSV)
+        regional_eval = evaluate_regional(rf)
+        factors = regional_factors(rf, regional_eval)
+        print("Regional evaluation:", json.dumps(regional_eval, indent=1))
+
     fao = pd.read_csv(faostat_csv)
     sau = fao[(fao["iso3"] == "SAU") & (fao["year"] >= last_year - 14)]
     saudi_history = {crop: {str(int(y)): float(v) for y, v in g.set_index("year")[TARGET].sort_index().items()} for crop, g in sau.groupby("crop")}
@@ -294,7 +352,10 @@ def main() -> None:
         "interval": {"method": "split-conformal on rolling validation errors, relative", "relative_q": round(q, 4), "nominal_coverage": COVERAGE, "test_coverage": round(coverage, 3)},
         "feature_importance": importance,
         "saudi_history": saudi_history,
-        "sources": ["FAOSTAT QCL (non-imputed yields)"] + (["NASA POWER monthly (climate comparison only)"] if with_climate else []),
+        "regional_factors": factors,
+        "regional_evaluation": regional_eval,
+        "sources": ["FAOSTAT QCL (non-imputed yields)"] + (["GASTAT Agricultural Production Survey 2018-2021 and Agricultural Statistics 2023-2025 (regional level)"] if factors else [])
+        + (["NASA POWER monthly (climate comparison only)"] if with_climate else []),
     }
     out_dir = ROOT / "machine-learning" / "saved_models"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -367,19 +428,44 @@ is shown for comparison on the same rows.
 {iv['method']}: ±{iv['relative_q'] * 100:.1f}% of the prediction for {iv['nominal_coverage']:.0%} nominal coverage.
 Coverage on the test years: {iv['test_coverage']:.1%}.
 
+## Regional level: all 13 regions (GASTAT)
+The national forecast is scaled to the field's region with GASTAT's regional statistics (Agricultural Production
+Survey 2018-2021, Agricultural Statistics 2023-2025; reference years 2017, 2018, 2020, 2021, 2023-2025), covering the
+centre (Riyadh, Qassim), east (Eastern Province), west (Makkah, Madinah), north (Tabuk, Hail, Al-Jouf, Northern
+Borders) and south (Asir, Jazan, Najran, Al-Baha). Factor = the region's latest yield divided by GASTAT's national
+yield in the same year. Backtest: each region-year predicted from earlier years only, error as |log(pred/actual)| in %.
+
+{{regional_table}}
+
+A factor is used only for crops where it beat the national yield in the 2018-2021 survey years
+({{factor_crops}}). For the other crops the regional figures did not predict better than the national one, so the
+national forecast is used for every region. GASTAT's 2024-2025 regional yields repeat 2023's per-region rates for
+many regions, so the 2023-2025 rows overstate how well the latest ratio does; the 2018-2021 rows are the fair test.
+Regions with under {{min_area}} ha of a crop (or {{min_trees:,}} fruitful palms) are left at the national level.
+
 ## Data that was considered and not added
 * **Sentinel-2 vegetation indices.** Sentinel-2 Level-2A covers Saudi Arabia from about 2017, which gives at
   most 7–8 seasons per country against FAOSTAT's national yields: too few to train on, and too few to show a gain
   over last year's yield on held-out years. It becomes useful once field- or region-level yields are available to
   pair it with.
-* **Regional Saudi statistics (GASTAT / MEWA).** Published regional crop statistics cover only recent years,
-  so they can't be backtested over the same years yet. They are the best next source for an Al-Qassim-specific level.
+* **Regional year-to-year change.** GASTAT regional series have 7 years with a gap in 2019 and 2022 and a method change in
+  2023, too short to train a regional change model; they are used for the regional level only.
 
 ## Limitations
 * Targets are national yields from FAOSTAT, so the model predicts a national-level expectation, not a field yield.
 * It forecasts the season after the latest FAOSTAT year; further ahead it is applied step by step and the
   interval is widened by √(steps).
 """
+    reg_lines = ["| Crop | Years | n | National yield error % | Regional factor error % |", "|---|---|---:|---:|---:|"]
+    for crop, per in meta.get("regional_evaluation", {}).items():
+        for label, e in per.items():
+            reg_lines.append(f"| {crop} | {label} | {e['n']} | {e['national_err_pct']} | {e['regional_err_pct']} |")
+    text = text.format(
+        regional_table="\n".join(reg_lines) if len(reg_lines) > 2 else "GASTAT file not found; no regional level.",
+        factor_crops=", ".join(sorted(meta.get("regional_factors", {}))) or "none",
+        min_area=MIN_REGION_AREA_HA,
+        min_trees=MIN_REGION_TREES,
+    ) 
     path.write_text(text, encoding="utf-8")
 
 

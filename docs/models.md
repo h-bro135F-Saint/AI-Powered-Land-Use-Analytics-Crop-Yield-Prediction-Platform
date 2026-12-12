@@ -29,7 +29,14 @@ did not reduce held-out error, so it is not used. Interval: split conformal on
 relative validation errors (80% nominal), coverage checked on test years,
 widened by sqrt(steps) when forecasting more than one season ahead. The API
 applies the Maas-Hoffman salinity factor after the model when the user gives
-soil ECe. See `machine-learning/yield_prediction/EVALUATION.md`.
+soil ECe. Regional level: the national forecast is scaled to the field's
+region (all 13 regions; chosen, or nearest to the map point) by the region's
+latest GASTAT yield divided by GASTAT's national yield, for wheat, barley and
+date palm, where that ratio beat the national yield in a 2018-2021 backtest.
+Tomato and potato regional figures did not, so those stay national. Data:
+`machine-learning/preprocessing/fetch_gastat.py` →
+`yield_prediction/gastat_regional_yields.csv`. See
+`machine-learning/yield_prediction/EVALUATION.md`.
 
 ## Land analysis
 NDVI ≥ 0.40 dense vegetation; 0.20-0.40 sparse vegetation; NDWI > 0.20 water.
