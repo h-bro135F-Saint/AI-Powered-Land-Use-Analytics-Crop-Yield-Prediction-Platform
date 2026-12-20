@@ -99,9 +99,12 @@ CROPS: dict[str, CropProfile] = {
             stage_days=(25, 30, 45, 30),
             ece_threshold=1.7, ece_slope=12.0,
             temp_opt=(15, 20), temp_abs=(7, 30),
-            ph_opt=(5.0, 7.0), ph_abs=(4.5, 8.0),
+            ph_opt=(5.0, 7.0), ph_abs=(4.5, 8.5),
             planting_months=(1, 2, 8, 9, 10),
-            notes=["Very salt sensitive; needs good-quality irrigation water."],
+            notes=[
+                "Very salt sensitive; needs good-quality irrigation water.",
+                "Upper pH limit raised from ECOCROP's 8.0 to 8.5: Hail, Al-Jouf and Tabuk grow potatoes commercially on pH 8 calcareous soils.",
+            ],
         ),
         CropProfile(
             key="onion",

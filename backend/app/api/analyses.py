@@ -11,6 +11,7 @@ from app.database.session import get_db
 from app.models import Analysis, User
 from app.schemas import AnalysisOut, AnalysisSummary, LandIn, RecommendIn, WaterIn, YieldIn
 from app.ml.regions import REGIONS, region_list, resolve_region
+from app.services import elevation as elevation_svc
 from app.services import land, region_profiles, weather, yield_service
 from app.services.crops import CROPS, get_crop
 from app.services.suitability import SOIL_TEST_ADVICE, SiteConditions, recommend
@@ -84,12 +85,21 @@ def recommend_for(body: RecommendIn) -> tuple[dict, str]:
     soil_ph = body.soil_ph if body.soil_ph is not None else defaults["soil_ph"]
     soil_ece = body.soil_ece if body.soil_ece is not None else defaults["soil_ece"]
     soil_texture = body.soil_texture or defaults["soil_texture"]
-    elevation = prof["elevation_m"]
+    point_elev = elevation_svc.point_elevation(round(body.latitude, 4), round(body.longitude, 4))
+    elevation = point_elev if point_elev is not None else prof["elevation_m"]
+    elevation_source = "Copernicus DEM at the map point" if point_elev is not None else f"Copernicus DEM, {prof['site']['label']} (regional site)"
     eff = IRRIGATION_EFFICIENCY[body.irrigation]
 
     climate_source = "user input"
+    temp_correction = 0.0
     try:
         typical, climate_source = _typical_weather(body.latitude, body.longitude)
+        start, end = weather.climate_years()
+        grid_elev = weather.grid_elevation(body.latitude, body.longitude, start, end)
+        temp_correction = round(elevation_svc.lapse_correction_c(elevation, grid_elev), 1)
+        if temp_correction:
+            typical = weather.shift_temperature(typical, temp_correction)
+            climate_source += f", temperatures {temp_correction:+.1f} °C for the site being {abs(elevation - grid_elev):.0f} m {'above' if elevation > grid_elev else 'below'} the grid-cell average"
     except HTTPException:
         if body.season_temp_c is None:
             raise
@@ -127,7 +137,11 @@ def recommend_for(body: RecommendIn) -> tuple[dict, str]:
     out = {
         "results": results,
         "region": {**prof, "chosen_by": region_how},
-        "site_used": {"soil_ph": soil_ph, "soil_ece": soil_ece, "soil_texture": soil_texture, "elevation_m": elevation, "from_region_defaults": from_region},
+        "site_used": {
+            "soil_ph": soil_ph, "soil_ece": soil_ece, "soil_texture": soil_texture,
+            "elevation_m": elevation, "elevation_source": elevation_source, "temperature_correction_c": temp_correction,
+            "from_region_defaults": from_region,
+        },
         "climate_source": climate_source,
         "irrigation_efficiency": eff,
         "advice": SOIL_TEST_ADVICE,

@@ -41,6 +41,8 @@ def test_recommend_uses_region_defaults_and_elevation(client):
     assert d["site_used"]["elevation_m"] == REGION_PROFILES["Asir"]["elevation_m"]
     assert set(d["site_used"]["from_region_defaults"]) == {"soil_ph", "soil_texture", "soil_ece"}
     assert len(d["results"]) == 11
+    # Abha sits ~1,600 m above the (fake) 600 m grid cell: about 10 °C cooler.
+    assert d["site_used"]["temperature_correction_c"] == round(-0.0065 * (REGION_PROFILES["Asir"]["elevation_m"] - 600), 1)
 
     # A user's own soil values win over the regional defaults.
     r2 = client.post("/api/crops/recommend", headers=h, json={"region": "Asir", "soil_ph": 6.5, "soil_ece": 1, "soil_texture": "loam", "save": False})
@@ -61,3 +63,10 @@ def test_best_planting_month_is_chosen(client):
     r = client.post("/api/crops/recommend", headers=h, json={"region": "Qassim", "crops": ["potato"], "save": False})
     res = r.json()["results"][0]
     assert int(res["planting_date"][5:7]) in (1, 2, 8, 9, 10)
+
+
+def test_lapse_correction():
+    from app.services.elevation import lapse_correction_c
+
+    assert lapse_correction_c(2200, 1200) == -6.5
+    assert lapse_correction_c(None, 1200) == 0.0
