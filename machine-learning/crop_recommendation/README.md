@@ -24,9 +24,9 @@ A region (picked, or the nearest to the map point) supplies site defaults from
 
 | Input | Source |
 |---|---|
-| Elevation (FAO-56 air pressure) | Copernicus GLO-30 DEM, median within ~4 km of the region's farming site |
+| Elevation (FAO-56 air pressure) | Copernicus GLO-30 DEM read at the map point per request (regional site value as fallback) |
 | Topsoil pH and texture | ISRIC SoilGrids 2.0, 0-30 cm depth-weighted, averaged over the site and 4 points ~6 km around it (SoilGrids masks towns) |
-| Climate, season temperature, water need | NASA POWER typical year at the exact map point, per request |
+| Climate, season temperature, water need | NASA POWER typical year at the map point, per request; temperatures lapse-rate corrected (6.5 °C/km) from the ~50 km grid cell's mean height to the DEM height, which cools Abha and Al-Baha by about 7 °C |
 | Salinity (ECe) | no open regional map: generic 4 dS/m default, the user's lab value wins |
 
 User-entered soil values always override the regional defaults. Each crop is
