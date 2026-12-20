@@ -182,6 +182,70 @@ def bootstrap_gain(df: pd.DataFrame, pred: pd.Series, reps: int = 2000) -> dict:
     }
 
 
+# ---- date palm study ---------------------------------------------------------
+PALM_CLIMATE = ["season_tmax", "season_rh", "season_precip_mm", "hot_days_proxy"]
+
+
+def date_palm_study(df: pd.DataFrame, test_years) -> dict:
+    """Date palm on its own: does anything beat last year's yield?
+
+    The pooled change model did not, so designs fitted to date palm rows only
+    are compared, rolling-origin as above. Palms are perennial; national yields
+    move with alternate bearing, new orchards coming into bearing, pollination
+    weather (spring rain and humidity) and harvest-time humidity, so the study
+    tries reversion to the recent level and season-climate changes from last year.
+    The API uses a design only if it beats last year's yield on the validation years.
+    """
+    d = df[df["crop"] == "date_palm"].copy().sort_values(["country", "year"])
+    has_clim = all(c in d for c in PALM_CLIMATE)
+    if has_clim:
+        prev = d.groupby("country")[PALM_CLIMATE].shift(1)
+        gap = d.groupby("country")["year"].diff() == 1
+        for c in PALM_CLIMATE:
+            d["d_" + c] = (d[c] - prev[c]).where(gap)
+        d = d.dropna(subset=["d_" + c for c in PALM_CLIMATE])
+
+    def damped(tr, te):
+        grid = np.linspace(0, 1, 21)
+        err = [np.mean(np.abs(np.log(tr[TARGET] / (tr["yield_lag1"] * (tr["yield_lag3_mean"] / tr["yield_lag1"]) ** a)))) for a in grid]
+        a = grid[int(np.argmin(err))]
+        return te["yield_lag1"] * (te["yield_lag3_mean"] / te["yield_lag1"]) ** a
+
+    def change(feats, makers):
+        def run(tr, te):
+            r = np.clip(np.log(tr[TARGET] / tr["yield_lag1"]), -0.5, 0.5)
+            ch = np.mean([m.fit(tr[feats].to_numpy(), r).predict(te[feats].to_numpy()) for m in makers()], axis=0)
+            return te["yield_lag1"] * np.exp(ch)
+        return run
+
+    designs = {
+        "last_year": lambda tr, te: te["yield_lag1"],
+        "mean_3_seasons": lambda tr, te: te["yield_lag3_mean"],
+        "damped_to_3_season_mean": damped,
+        "palm_only_change_ensemble": change(TREND_FEATURES, lambda: list(members().values())),
+    }
+    if has_clim:
+        designs["palm_only_climate_change_ridge"] = change(["d_" + c for c in PALM_CLIMATE], lambda: [members()["ridge"]])
+        designs["palm_only_trend_and_climate"] = change(TREND_FEATURES + ["d_" + c for c in PALM_CLIMATE], lambda: list(members().values()))
+    out = {}
+    for name, fn in designs.items():
+        row = {}
+        for block, years in (("validation", VALID_YEARS), ("test", test_years)):
+            p = pd.Series(np.nan, index=d.index)
+            for t in years:
+                tr, te = d[d["year"] < t], d[d["year"] == t]
+                if len(te) and len(tr) > 30:
+                    p.loc[te.index] = fn(tr, te)
+            m = p.notna()
+            row[block] = metrics(d.loc[m, TARGET], p[m])
+            sau = m & (d["iso3"] == "SAU")
+            row[block + "_saudi_mae"] = round(float(np.mean(np.abs(d.loc[sau, TARGET] - p[sau]))), 3)
+        out[name] = row
+    base = out["last_year"]["validation"]["mae"]
+    best = min(out, key=lambda k: out[k]["validation"]["mae"])
+    return {"designs": out, "chosen": best if out[best]["validation"]["mae"] < base else "last_year", "rows": int(len(d))}
+
+
 # ---- regional level (GASTAT) -----------------------------------------------
 def regional_frame(csv: Path) -> pd.DataFrame:
     d = pd.read_csv(csv)
@@ -300,11 +364,25 @@ def main() -> None:
             ps += list(m.predict(te))
         report["leave_country_out"][name] = metrics(ys, ps)
 
+    palm = date_palm_study(df, test_years)
+    print("Date palm study:", json.dumps({k: (v["validation"]["mae"], v["test"]["mae"]) for k, v in palm["designs"].items()}), "chosen:", palm["chosen"])
+
     # Interval: split-conformal on relative errors of the rolling validation predictions.
     rel = ((valid[TARGET] - sel[valid.index]).abs() / sel[valid.index]).to_numpy()
     k = min(int(np.ceil((len(rel) + 1) * COVERAGE)) - 1, len(rel) - 1)
     q = float(np.sort(rel)[k])
     coverage = float((((test[TARGET] - sel[test.index]).abs()) <= q * sel[test.index]).mean())
+    # The same per crop: a date palm forecast misses by about 10%, a tomato forecast by far more,
+    # so one pooled width is too wide for some crops and too narrow for others.
+    q_crop, cov_crop = {}, {}
+    for crop, g in valid.groupby("crop"):
+        r = np.sort(((g[TARGET] - sel[g.index]).abs() / sel[g.index]).to_numpy())
+        q_crop[crop] = round(float(r[min(int(np.ceil((len(r) + 1) * COVERAGE)) - 1, len(r) - 1)]), 4)
+        tg = test[test["crop"] == crop]
+        cov_crop[crop] = round(float(((tg[TARGET] - sel[tg.index]).abs() <= q_crop[crop] * sel[tg.index]).mean()), 3)
+    cov_by_crop_pooled = float(np.mean([
+        abs(t - sel[i]) <= q_crop[c] * sel[i] for i, t, c in zip(test.index, test[TARGET], test["crop"])
+    ]))
 
     # Importance: increase in test MAE when one feature is shuffled (model trained on years before the test).
     pre = df[df["year"] < TEST_START]
@@ -364,8 +442,11 @@ def main() -> None:
         "gain_vs_last_year": sig,
         "gain_vs_last_year_saudi": sig_sau,
         "beats_last_year_baseline": bool(sig["ci95_t_ha"][0] > 0),
-        "interval": {"method": "split-conformal on rolling validation errors, relative", "relative_q": round(q, 4), "nominal_coverage": COVERAGE, "test_coverage": round(coverage, 3)},
+        "interval": {"method": "split-conformal on rolling validation errors, relative", "relative_q": round(q, 4), "nominal_coverage": COVERAGE, "test_coverage": round(coverage, 3),
+                     "relative_q_by_crop": q_crop, "test_coverage_by_crop": cov_crop,
+                     "test_coverage_with_crop_widths": round(cov_by_crop_pooled, 3)},
         "feature_importance": importance,
+        "date_palm_study": palm,
         "saudi_history": saudi_history,
         "regional_factors": factors,
         "regional_evaluation": regional_eval,
@@ -379,6 +460,36 @@ def main() -> None:
     write_report(meta, ROOT / "machine-learning" / "yield_prediction" / "EVALUATION.md")
     print(json.dumps({"gain": sig, "gain_saudi": sig_sau, "interval": meta["interval"]}, indent=2))
     print(f"Saved model and metadata to {out_dir}")
+
+
+def palm_section(meta: dict) -> str:
+    st = meta.get("date_palm_study")
+    if not st:
+        return ""
+    iv = meta["interval"]
+    lines = ["| Design | Validation MAE | Test MAE | Test MAE, Saudi rows |", "|---|---:|---:|---:|"]
+    for name, r in st["designs"].items():
+        lines.append(f"| {name} | {r['validation']['mae']} | {r['test']['mae']} | {r['test_saudi_mae']} |")
+    lines = "\n".join(lines)
+    verdict = ("No date palm design beat last year's yield on the validation years, so the API keeps last year's national "
+               "yield for date palm (scaled to the region by GASTAT, as below)."
+               if st["chosen"] == "last_year" else f"`{st['chosen']}` beat last year's yield on the validation years and is used.")
+    q = iv.get("relative_q_by_crop", {}).get("date_palm")
+    cov = iv.get("test_coverage_by_crop", {}).get("date_palm")
+    width = (f" Date palm now gets its own interval, ±{q * 100:.1f}% (test coverage {cov:.1%}), "
+             f"instead of the pooled ±{iv['relative_q'] * 100:.1f}%." if q is not None else "")
+    return f"""## Date palm
+The pooled change model did not beat last year's yield for date palm, so designs fitted to date palm rows only
+({st['rows']} country-years, 16 countries) were compared on the same rolling-origin years: reversion to the 3-season level,
+a damped version of it, the change ensemble trained on palms only, and season-climate changes from the year before
+(March-August heat, humidity and rain, which drive pollination and fruit set).
+
+{lines}
+
+{verdict}{width} National date palm yields change mostly through statistical revisions,
+new orchards coming into bearing and alternate bearing, which neither the yield path nor one climate point per
+country predicts. A better date palm model needs regional or farm series: GASTAT's per-region figures (counts of
+fruitful palms and production) cover only 7 years so far."""
 
 
 def write_report(meta: dict, path: Path) -> None:
@@ -444,7 +555,12 @@ years, so the selected model uses last year's yield for that crop (row `{meta['m
 
 ## Prediction interval
 {iv['method']}: ±{iv['relative_q'] * 100:.1f}% of the prediction for {iv['nominal_coverage']:.0%} nominal coverage.
-Coverage on the test years: {iv['test_coverage']:.1%}.
+Coverage on the test years: {iv['test_coverage']:.1%}. Per crop, the same rule gives
+{', '.join(f"{c} ±{v * 100:.1f}%" for c, v in iv.get('relative_q_by_crop', {}).items())}; the API uses the crop's own width.
+Coverage on the test years with the per-crop widths: {iv.get('test_coverage_with_crop_widths', float('nan')):.1%}
+({', '.join(f"{c} {v:.0%}" for c, v in iv.get('test_coverage_by_crop', {}).items())}).
+
+{palm_section(meta)}
 
 ## Regional level: all 13 regions (GASTAT)
 The national forecast is scaled to the field's region with GASTAT's regional statistics (Agricultural Production

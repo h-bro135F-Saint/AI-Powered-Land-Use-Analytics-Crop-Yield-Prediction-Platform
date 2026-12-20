@@ -266,7 +266,7 @@ def land_analyze(body: LandIn, user: User = Depends(current_user), db: Session =
     except KeyError as e:
         raise HTTPException(422, str(e.args[0])) from e
     try:
-        out = land.analyse_point(body.latitude, body.longitude, start, end, body.half_size_m, body.max_cloud)
+        out = land.analyse_point(body.latitude, body.longitude, start, end, body.half_size_m, body.max_cloud, region)
     except land.LandUnavailable as e:
         raise HTTPException(503, str(e)) from e
     ar, zone, _, _ = REGIONS[region]
