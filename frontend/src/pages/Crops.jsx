@@ -62,7 +62,7 @@ export default function Crops() {
             {picked && (
               <p className="text-xs text-gray-500">
                 {lang === 'ar' ? regionName(picked) : picked.site.label}: {t('elevationM', { v: fmt(picked.elevation_m) })}
-                {' · '}{picked.soil ? t('topsoil', picked.soil) : t('noSoil')}. {t('salinityNoMap')}
+                {' · '}{picked.soil ? t('topsoil', picked.soil) : t('noSoil')}. {picked.salinity ? t('salinityMap', { v: picked.salinity.ece }) : t('salinityNoMap')}
               </p>
             )}
             <LocationFields value={loc} onChange={setLoc} height={200} focus={focus} />

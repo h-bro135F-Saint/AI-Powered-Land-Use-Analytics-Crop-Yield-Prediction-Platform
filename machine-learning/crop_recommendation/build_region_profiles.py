@@ -5,16 +5,20 @@ For each region's representative site (backend/app/ml/regions.py REGION_SITES):
 * elevation: median of the Copernicus GLO-30 DEM (AWS open data) in a ~4 km box;
 * topsoil: ISRIC SoilGrids 2.0 REST point queries at the site and 4 points
   ~6 km around it, 0-30 cm depth-weighted mean of pH (water), sand, silt and
-  clay, averaged over the valid points, plus the derived texture class.
+  clay, averaged over the valid points, plus the derived texture class;
+* salinity: share of each ECe class of the 2016 global soil salinity map
+  (Ivushkin et al. 2019, ISRIC, ~250 m) within ~6 km of the site, and the
+  expected ECe from the class mid-points.
 
 Prints the REGION_PROFILES dict to paste into
 backend/app/services/region_profiles.py, and saves the raw SoilGrids answers
 to data/external/soilgrids/ for audit.
 
-    python machine-learning/crop_recommendation/build_region_profiles.py [--skip-dem] [--skip-soil]
+    python machine-learning/crop_recommendation/build_region_profiles.py [--skip-dem] [--skip-soil] [--skip-salinity]
 
 SoilGrids asks for at most 5 requests a minute, so the script waits between
-requests. rest.isric.org must be reachable (it is not from every cloud sandbox).
+requests. rest.isric.org (SoilGrids) and files.isric.org (salinity map) must be
+reachable.
 """
 from __future__ import annotations
 
@@ -109,10 +113,45 @@ def parse_point(raw: dict) -> dict | None:
     return vals if all(p in vals for p in PROPS) else None
 
 
+SALINITY_MAP = "https://files.isric.org/public/global_soil_salinity/salmap2016/salMap2016-0000000000-{col}.tif"
+# Class code -> (ECe range in dS/m, value used for the expected ECe). Classes from
+# Ivushkin et al. (2019), Remote Sensing of Environment 231, 111260.
+SALINITY_CLASSES = {
+    0: ("<2", 1.0),
+    1: ("2-4", 3.0),
+    2: ("4-8", 6.0),
+    3: ("8-16", 12.0),
+    4: (">16", 20.0),
+}
+
+
+def salinity_ece(lat: float, lon: float, half_box_deg: float = 0.06) -> dict:
+    """ECe class shares and expected topsoil ECe within ~6 km of the site.
+
+    The map's tiles split at 40.7678 E. The expected ECe is the share-weighted
+    mean of the class mid-points (20 dS/m for >16), so a site that is mostly
+    non-saline with some slightly saline land comes out near 2.
+    """
+    import numpy as np
+    import rasterio
+    from rasterio.windows import from_bounds
+
+    col = "0000065536" if lon < 40.7678 else "0000098304"
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"), rasterio.open(SALINITY_MAP.format(col=col)) as ds:
+        a = ds.read(1, window=from_bounds(lon - half_box_deg, lat - half_box_deg, lon + half_box_deg, lat + half_box_deg, ds.transform))
+    a = a[np.isin(a, list(SALINITY_CLASSES))]
+    if a.size == 0:
+        return None
+    shares = {SALINITY_CLASSES[c][0]: round(float((a == c).mean()), 3) for c in SALINITY_CLASSES}
+    ece = sum(float((a == c).mean()) * mid for c, (_, mid) in SALINITY_CLASSES.items())
+    return {"ece": round(ece, 1), "class_shares": shares, "year": 2016}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-dem", action="store_true")
     ap.add_argument("--skip-soil", action="store_true")
+    ap.add_argument("--skip-salinity", action="store_true")
     args = ap.parse_args()
 
     out = {k: dict(v) for k, v in REGION_PROFILES.items()}
@@ -122,6 +161,8 @@ def main() -> None:
                 out[region]["elevation_m"] = dem_elevation(lat, lon)
             if not args.skip_soil:
                 out[region]["soil"] = soilgrids_topsoil(region, lat, lon, client)
+            if not args.skip_salinity:
+                out[region]["salinity"] = salinity_ece(lat, lon)
             print(region, out[region], file=sys.stderr, flush=True)
 
     print("REGION_PROFILES: dict[str, dict] = {")
