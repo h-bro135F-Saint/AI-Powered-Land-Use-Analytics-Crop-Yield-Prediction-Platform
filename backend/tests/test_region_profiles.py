@@ -70,3 +70,15 @@ def test_lapse_correction():
 
     assert lapse_correction_c(2200, 1200) == -6.5
     assert lapse_correction_c(None, 1200) == 0.0
+
+
+def test_regional_salinity_default_from_map():
+    from app.services.region_profiles import REGION_PROFILES, profile
+
+    for region in REGION_PROFILES:
+        p = profile(region)
+        sal = p["salinity"]
+        assert sal and 0.5 <= sal["ece"] <= 20
+        assert abs(sum(sal["class_shares"].values()) - 1) < 0.01
+        assert p["defaults"]["soil_ece"] == sal["ece"]
+        assert "ISRIC" in p["sources"]["salinity"]

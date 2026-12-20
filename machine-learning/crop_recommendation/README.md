@@ -27,7 +27,7 @@ A region (picked, or the nearest to the map point) supplies site defaults from
 | Elevation (FAO-56 air pressure) | Copernicus GLO-30 DEM read at the map point per request (regional site value as fallback) |
 | Topsoil pH and texture | ISRIC SoilGrids 2.0, 0-30 cm depth-weighted, averaged over the site and 4 points ~6 km around it (SoilGrids masks towns) |
 | Climate, season temperature, water need | NASA POWER typical year at the map point, per request; temperatures lapse-rate corrected (6.5 °C/km) from the ~50 km grid cell's mean height to the DEM height, which cools Abha and Al-Baha by about 7 °C |
-| Salinity (ECe) | no open regional map: generic 4 dS/m default, the user's lab value wins |
+| Salinity (ECe) | ISRIC global soil salinity map 2016 (Ivushkin et al. 2019, ~250 m, CC-BY): expected ECe from class shares within ~6 km of the regional site (1.2-2.5 dS/m); the user's lab value wins |
 
 User-entered soil values always override the regional defaults. Each crop is
 scored at every planting month it allows and the best month is kept, so the
@@ -40,3 +40,12 @@ the highlands and the northern olive belt.
 2. Store them in `data/training/crop_recommendation.csv`.
 3. Train a Random Forest and compare it with this rule-based scorer as the baseline,
    using a split by farm so the same field never appears in train and test.
+
+## Salinity defaults: how far to trust them
+The salinity map is a global random-forest classification into five ECe classes
+(<2, 2-4, 4-8, 8-16, >16 dS/m), 67-70% accurate on held-out WoSIS points worldwide.
+Around every regional site it shows non-saline or slightly saline land only, so the
+defaults fall between 1.2 dS/m (Madinah, Northern Borders) and 2.5 dS/m (Jazan),
+below the old flat 4 dS/m. Field studies find much saltier ground in sabkhas and in
+parts of old oases (Al-Ahsa, Qassim), which a 250 m global map smooths over.
+Read the default as "typical farmland near the site", not as a field value.
