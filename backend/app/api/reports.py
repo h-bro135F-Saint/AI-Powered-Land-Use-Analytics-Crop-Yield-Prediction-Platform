@@ -1,6 +1,8 @@
 from collections import Counter
 
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
@@ -14,15 +16,29 @@ from app.services import reports, yield_service
 router = APIRouter(prefix="/api", tags=["reports"])
 
 
+Lang = Literal["en", "ar"]
+
+
 class ExcelIn(BaseModel):
     analysis_ids: list[int] = Field(min_length=1, max_length=200)
+    lang: Lang = "en"
+
+
+@router.get("/reports/regions/pdf")
+def report_regions_pdf(lang: Lang = Query("en"), user: User = Depends(current_user)):
+    """All 13 regions on one page: elevation and regional yield maps, soil and yield table."""
+    return Response(
+        reports.regions_pdf(lang),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="terrayeld-regions-{lang}.pdf"'},
+    )
 
 
 @router.get("/reports/{analysis_id}/pdf")
-def report_pdf(analysis_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def report_pdf(analysis_id: int, lang: Lang = Query("en"), user: User = Depends(current_user), db: Session = Depends(get_db)):
     a = own_analysis(db, user, analysis_id)
     return Response(
-        reports.pdf_report(a),
+        reports.pdf_report(a, lang),
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="terrayeld-{a.kind}-{a.id}.pdf"'},
     )
@@ -32,7 +48,7 @@ def report_pdf(analysis_id: int, user: User = Depends(current_user), db: Session
 def report_excel(body: ExcelIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     items = [own_analysis(db, user, i) for i in body.analysis_ids]
     return Response(
-        reports.excel_report(items),
+        reports.excel_report(items, body.lang),
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": 'attachment; filename="terrayeld-analyses.xlsx"'},
     )

@@ -1,4 +1,4 @@
-import { Download, Trash2 } from 'lucide-react'
+import { Download, Map as MapIcon, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Badge, Button, Card, Notice } from '../components/ui'
 import { useApi } from '../hooks/useApi'
@@ -8,7 +8,8 @@ import { api, download, errorMessage } from '../services/api'
 const KIND_TONE = { recommendation: 'green', water: 'lime', yield: 'amber', land: 'gray' }
 
 export default function Reports() {
-  const { t, date } = useI18n()
+  const { t, date, lang } = useI18n()
+  const rl = lang === 'ar' ? 'ar' : 'en' // reports download in the app's language
   const { data, error, loading, reload } = useApi('/api/analyses')
   const [sel, setSel] = useState([])
   const [err, setErr] = useState(null)
@@ -17,7 +18,7 @@ export default function Reports() {
     try { await api.delete(`/api/analyses/${id}`); setSel((s) => s.filter((x) => x !== id)); reload() } catch (e) { setErr(errorMessage(e, t)) }
   }
   const excel = async () => {
-    try { await download('/api/reports/excel', 'terrayeld-analyses.xlsx', { method: 'post', data: { analysis_ids: sel } }) } catch (e) { setErr(errorMessage(e, t)) }
+    try { await download('/api/reports/excel', `terrayeld-analyses-${rl}.xlsx`, { method: 'post', data: { analysis_ids: sel, lang: rl } }) } catch (e) { setErr(errorMessage(e, t)) }
   }
 
   return (
@@ -41,7 +42,7 @@ export default function Reports() {
                     <td className="whitespace-nowrap"><Badge tone={KIND_TONE[a.kind]}>{t(`kind_${a.kind}`)}</Badge></td>
                     <td className="whitespace-nowrap text-gray-500">{date(a.created_at, true)}</td>
                     <td className="whitespace-nowrap text-end">
-                      <Button variant="ghost" onClick={() => download(`/api/reports/${a.id}/pdf`, `terrayeld-${a.kind}-${a.id}.pdf`).catch((e) => setErr(errorMessage(e, t)))}><Download size={16} /> PDF</Button>
+                      <Button variant="ghost" onClick={() => download(`/api/reports/${a.id}/pdf?lang=${rl}`, `terrayeld-${a.kind}-${a.id}-${rl}.pdf`).catch((e) => setErr(errorMessage(e, t)))}><Download size={16} /> PDF</Button>
                       <Button variant="ghost" onClick={() => remove(a.id)} aria-label={t('delete')}><Trash2 size={16} /></Button>
                     </td>
                   </tr>
@@ -51,6 +52,9 @@ export default function Reports() {
           </div>
         )}
       </Card>
+      <Card title={t('regionsOverview')} subtitle={t('regionsOverviewHint')} actions={
+        <Button variant="secondary" onClick={() => download(`/api/reports/regions/pdf?lang=${rl}`, `terrayeld-regions-${rl}.pdf`).catch((e) => setErr(errorMessage(e, t)))}><MapIcon size={16} /> {t('downloadPdf')}</Button>
+      } />
     </div>
   )
 }

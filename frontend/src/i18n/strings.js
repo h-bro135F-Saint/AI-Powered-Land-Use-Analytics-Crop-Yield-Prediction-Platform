@@ -96,7 +96,8 @@ export const STRINGS = {
     legend: 'Legend', farm: 'Farm', kindAnalysis: '{k}', addFarm: 'Add a farm', clickToPlace: 'Click the map to place it', name: 'Name',
 
     // reports
-    savedAnalyses: 'Saved analyses', savedHint: 'Download one as PDF, or tick several and export them together to Excel.',
+    savedAnalyses: 'Saved analyses', savedHint: 'Download one as PDF, or tick several and export them together to Excel. Reports come in the language the app is shown in.',
+    regionsOverview: 'Saudi regions overview', regionsOverviewHint: 'Maps of all 13 regions with elevation, topsoil and regional wheat, barley and date palm yields.', downloadPdf: 'Download PDF',
     exportExcel: 'Export {n} to Excel', noAnalysesHint: 'No analyses yet. Run one from the menu and it will appear here.',
     title: 'Title', type: 'Type', created: 'Created', select: 'Select {v}', delete: 'Delete',
 
@@ -188,7 +189,8 @@ export const STRINGS = {
 
     legend: 'مفتاح الخريطة', farm: 'مزرعة', kindAnalysis: '{k}', addFarm: 'إضافة مزرعة', clickToPlace: 'انقر على الخريطة لتحديد موقعها', name: 'الاسم',
 
-    savedAnalyses: 'التحليلات المحفوظة', savedHint: 'نزّل أي تحليل بصيغة PDF، أو حدد عدة تحليلات وصدّرها معاً إلى Excel.',
+    savedAnalyses: 'التحليلات المحفوظة', savedHint: 'نزّل أي تحليل بصيغة PDF، أو حدد عدة تحليلات وصدّرها معاً إلى Excel. تصدر التقارير بلغة التطبيق الحالية.',
+    regionsOverview: 'نظرة عامة على مناطق المملكة', regionsOverviewHint: 'خرائط المناطق الثلاث عشرة مع الارتفاع والتربة السطحية وإنتاجية القمح والشعير والنخيل في كل منطقة.', downloadPdf: 'تنزيل PDF',
     exportExcel: 'تصدير {n} إلى Excel', noAnalysesHint: 'لا توجد تحليلات بعد. شغّل تحليلاً من القائمة وسيظهر هنا.',
     title: 'العنوان', type: 'النوع', created: 'تاريخ الإنشاء', select: 'تحديد {v}', delete: 'حذف',
 

@@ -39,6 +39,14 @@ def test_recommendation_water_reports_dashboard(client):
     assert pdf2.status_code == 200
     xl = client.post("/api/reports/excel", headers=h, json={"analysis_ids": [rec["analysis_id"], wat["analysis_id"]]})
     assert xl.status_code == 200 and xl.content[:2] == b"PK"
+    for lang in ("en", "ar"):
+        p = client.get(f"/api/reports/{rec['analysis_id']}/pdf?lang={lang}", headers=h)
+        assert p.status_code == 200 and p.content[:4] == b"%PDF"
+        x = client.post("/api/reports/excel", headers=h, json={"analysis_ids": [rec["analysis_id"], wat["analysis_id"]], "lang": lang})
+        assert x.status_code == 200 and x.content[:2] == b"PK"
+    assert client.get(f"/api/reports/{rec['analysis_id']}/pdf?lang=fr", headers=h).status_code == 422
+    assert client.get("/api/reports/regions/pdf?lang=ar", headers=h).content[:4] == b"%PDF"
+    assert client.get("/api/reports/regions/pdf").status_code == 401
 
     d = client.get("/api/dashboard/summary", headers=h).json()
     assert d["farms"] == 1 and d["analyses"] == {"recommendation": 1, "water": 1}
