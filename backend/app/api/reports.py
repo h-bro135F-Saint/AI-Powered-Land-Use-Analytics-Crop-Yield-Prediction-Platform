@@ -78,18 +78,3 @@ def dashboard(user: User = Depends(current_user), db: Session = Depends(get_db))
         ],
         "farm_points": [{"id": f.id, "name": f.farm_name, "latitude": f.latitude, "longitude": f.longitude} for f in farms],
     }
-
-
-import os as _os
-
-if _os.environ.get("VERCEL_ENV") == "preview":  # TEMPORARY: preview-only check, removed before merge
-
-    @router.get("/_preview/report-check")
-    def _preview_report_check():
-        import time
-
-        t0 = time.monotonic()
-        pdf = reports.regions_pdf("ar")
-        xl = reports.excel_report([], "ar")
-        return {"pdf_bytes": len(pdf), "pdf_ok": pdf[:4] == b"%PDF", "xlsx_bytes": len(xl), "xlsx_ok": xl[:2] == b"PK",
-                "seconds": round(time.monotonic() - t0, 2)}
