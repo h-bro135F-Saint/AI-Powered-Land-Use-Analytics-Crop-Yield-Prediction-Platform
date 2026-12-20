@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import current_user
 from app.database.session import get_db
+from app.ml.regions import nearest_region
 from app.models import Farm, User
 from app.schemas import FarmIn, FarmOut
 
@@ -17,7 +18,10 @@ def list_farms(user: User = Depends(current_user), db: Session = Depends(get_db)
 
 @router.post("", response_model=FarmOut, status_code=201)
 def create_farm(body: FarmIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    farm = Farm(user_id=user.id, **body.model_dump())
+    data = body.model_dump()
+    # Name the region from the point when the client gives no place name.
+    data["location_name"] = (data.get("location_name") or "").strip() or nearest_region(body.latitude, body.longitude)
+    farm = Farm(user_id=user.id, **data)
     db.add(farm)
     db.commit()
     db.refresh(farm)

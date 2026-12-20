@@ -3,7 +3,8 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './index.css'
 import { AuthProvider, useAuth } from './hooks/useAuth'
-import { I18nProvider } from './hooks/useI18n'
+import { I18nProvider, useI18n } from './hooks/useI18n'
+import { Button, Notice } from './components/ui'
 import AppLayout from './layouts/AppLayout'
 import Auth from './pages/Auth'
 import Crops from './pages/Crops'
@@ -17,8 +18,17 @@ import Water from './pages/Water'
 import Yield from './pages/Yield'
 
 function Protected({ children }) {
-  const { user, loading } = useAuth()
-  if (loading) return <div className="p-8 text-gray-500">Loading…</div>
+  const { user, loading, failed, retry } = useAuth()
+  const { t } = useI18n()
+  if (loading) return <div className="p-8 text-gray-500">{t('loading')}</div>
+  if (!user && failed) {
+    return (
+      <div className="mx-auto max-w-md space-y-3 p-8">
+        <Notice kind="error">{t('networkError')}</Notice>
+        <Button onClick={retry}>{t('retry')}</Button>
+      </div>
+    )
+  }
   return user ? children : <Navigate to="/login" replace />
 }
 

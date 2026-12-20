@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 Texture = Literal["sand", "loamy_sand", "sandy_loam", "loam", "clay_loam", "clay"]
 Irrigation = Literal["drip", "center_pivot", "sprinkler", "surface"]
@@ -34,12 +34,25 @@ class UserOut(BaseModel):
     created_at: datetime
 
 
+# Saudi Arabia's bounding box, with a small margin. Every model, region table
+# and data source here covers the Kingdom only, so a point outside it would
+# silently borrow the nearest region's numbers.
+SAUDI_LAT = (16.0, 32.5)
+SAUDI_LON = (34.0, 56.0)
+OUTSIDE_SAUDI = "The point is outside Saudi Arabia. TerraYeld covers the 13 Saudi regions only."
+
+
 class FarmIn(BaseModel):
-    farm_name: str = Field(max_length=150)
-    location_name: str | None = None
+    farm_name: str = Field(min_length=1, max_length=150)
+    location_name: str | None = Field(default=None, max_length=150)
     area_hectares: float | None = Field(default=None, gt=0, le=100000)
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
+
+    @model_validator(mode="after")
+    def _in_saudi(self):
+        _check_saudi(self.latitude, self.longitude)
+        return self
 
 
 class FarmOut(FarmIn):
@@ -47,11 +60,25 @@ class FarmOut(FarmIn):
     id: int
     created_at: datetime
 
+    @model_validator(mode="after")
+    def _in_saudi(self):  # stored rows are returned as they are
+        return self
+
 
 class Location(BaseModel):
     latitude: float = Field(26.33, ge=-90, le=90)
     longitude: float = Field(43.97, ge=-180, le=180)
     farm_id: int | None = None
+
+    @model_validator(mode="after")
+    def _in_saudi(self):
+        _check_saudi(self.latitude, self.longitude)
+        return self
+
+
+def _check_saudi(lat: float, lon: float) -> None:
+    if not (SAUDI_LAT[0] <= lat <= SAUDI_LAT[1] and SAUDI_LON[0] <= lon <= SAUDI_LON[1]):
+        raise ValueError(OUTSIDE_SAUDI)
 
 
 class RecommendIn(Location):
