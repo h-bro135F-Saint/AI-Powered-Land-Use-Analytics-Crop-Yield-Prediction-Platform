@@ -114,7 +114,8 @@ def predict(
         )
     y_hat = national * factor
 
-    q = meta["interval"]["relative_q"] * math.sqrt(steps)
+    # The crop's own interval width where training recorded one (older models have only the pooled width).
+    q = meta["interval"].get("relative_q_by_crop", {}).get(crop, meta["interval"]["relative_q"]) * math.sqrt(steps)
     lo, hi = max(y_hat * (1 - q), 0.0), y_hat * (1 + q)
 
     salinity_factor = salinity_yield_potential(profile, soil_ece) if soil_ece is not None else 1.0

@@ -24,7 +24,7 @@ export function Stat({ label, value, hint, icon: Icon }) {
         {Icon && <Icon size={16} className="text-forest-700" />}
         {label}
       </div>
-      <div className="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{value ?? '—'}</div>
+      <div className="mt-1 text-2xl font-semibold tabular-nums text-gray-900"><bdi dir="ltr">{value ?? '—'}</bdi></div>
       {hint && <div className="mt-0.5 text-xs text-gray-500">{hint}</div>}
     </div>
   )
@@ -101,3 +101,13 @@ export const classTone = (c) =>
   ({ 'Highly Suitable': 'green', Suitable: 'lime', 'Moderately Suitable': 'amber', 'Low Suitability': 'orange', Unsuitable: 'red' })[c] || 'gray'
 
 export const fmt = (n, d = 0) => (n == null ? '—' : Number(n).toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d }))
+
+// Text that comes from the API in English (notes, caveats, data sources):
+// keep it left-to-right inside the Arabic layout.
+export function ApiText({ children, as: Tag = 'span', className = '' }) {
+  return <Tag lang="en" dir="ltr" className={`text-start ${className}`}>{children}</Tag>
+}
+
+export function suitabilityLabel(t, c) {
+  return t(`class_${c}`)
+}

@@ -155,12 +155,26 @@ def pixel_features(blue, green, red, nir, swir16, swir22) -> np.ndarray:
     return np.stack([np.asarray(f, dtype="float32") for f in feats], axis=-1)
 
 
-def classify(ndvi: np.ndarray, ndwi: np.ndarray, ndbi: np.ndarray, valid: np.ndarray | None = None) -> np.ndarray:
+# Lowest NDVI counted as (sparse) vegetation. 0.20 by default; 0.15 in the
+# south-west, where grass and shrubs on the Sarawat escarpment and the Tihama
+# plain are sparse and 0.20 missed a third to a half of the plant cover that
+# ESA WorldCover maps. Chosen on leave-one-region-out cross-validation and
+# confirmed on other dates: see machine-learning/land_classification/EVALUATION_VEG.md.
+SPARSE_NDVI = 0.20
+SPARSE_NDVI_BY_REGION = {"Asir": 0.15, "Al-Baha": 0.15, "Jazan": 0.15, "Makkah": 0.15}
+
+
+def sparse_ndvi_threshold(region: str | None) -> float:
+    return SPARSE_NDVI_BY_REGION.get(region or "", SPARSE_NDVI)
+
+
+def classify(ndvi: np.ndarray, ndwi: np.ndarray, ndbi: np.ndarray, valid: np.ndarray | None = None,
+             veg_min: float = SPARSE_NDVI) -> np.ndarray:
     """Per-pixel class ids from index thresholds (order matters: first match wins)."""
     cls = np.full(ndvi.shape, 4, dtype=np.uint8)  # default bare / desert
-    built = (ndbi > 0.10) & (ndvi < 0.20) & (ndwi < 0.0)
+    built = (ndbi > 0.10) & (ndvi < veg_min) & (ndwi < 0.0)
     cls[built] = 3
-    cls[(ndvi >= 0.20) & (ndvi < 0.40)] = 2
+    cls[(ndvi >= veg_min) & (ndvi < 0.40)] = 2
     cls[ndvi >= 0.40] = 1
     cls[ndwi > 0.20] = 0
     bad = ~np.isfinite(ndvi) | ~np.isfinite(ndwi)
@@ -263,7 +277,8 @@ def _read_window(href: str, lon: float, lat: float, half_m: float, out_shape: tu
     return data, wgs
 
 
-def analyse_point(lat: float, lon: float, start: date, end: date, half_size_m: float = 1000, max_cloud: float = 20) -> dict:
+def analyse_point(lat: float, lon: float, start: date, end: date, half_size_m: float = 1000, max_cloud: float = 20,
+                  region: str | None = None) -> dict:
     t0 = time.monotonic()
     scene = find_scene(lat, lon, start, end, max_cloud)
     t_search = time.monotonic() - t0
@@ -285,16 +300,17 @@ def analyse_point(lat: float, lon: float, start: date, end: date, half_size_m: f
     refl = {k: reflectance(got[k][0], scene.datetime, scene.offset_applied) for k in BANDS if k in got}
     valid = valid_mask(got["red"][0], scl)
     idx = indices(refl["red"], refl["nir"], refl["green"], refl["swir16"])
-    cls = classify(idx["ndvi"], idx["ndwi"], idx["ndbi"], valid)
+    veg_min = sparse_ndvi_threshold(region)
+    cls = classify(idx["ndvi"], idx["ndwi"], idx["ndbi"], valid, veg_min)
     loaded = built_up_model() if all(k in refl for k in BANDS) else None
     if loaded:
         model, meta = loaded
         feats = pixel_features(*(refl[k] for k in BANDS))
         cls = refine_built_up(cls, feats, model, meta["threshold"])
-        method = ("Index thresholds for water and vegetation (NDVI, NDWI); a gradient boosted classifier "
-                  f"({meta['version']}) trained on ESA WorldCover labels separates built-up from bare desert.")
+        method = (f"Index thresholds for water (NDWI > 0.20) and vegetation (NDVI ≥ {veg_min:.2f}); a gradient boosted "
+                  f"classifier ({meta['version']}) trained on ESA WorldCover labels separates built-up from bare desert.")
     else:
-        method = "Rule-based index thresholds (NDVI, NDWI, NDBI). Not a trained classifier."
+        method = f"Rule-based index thresholds (NDVI ≥ {veg_min:.2f}, NDWI, NDBI). Not a trained classifier."
     ndvi_valid = idx["ndvi"][cls != 255]
 
     def stat(f):
@@ -313,5 +329,6 @@ def analyse_point(lat: float, lon: float, start: date, end: date, half_size_m: f
         "valid_pixel_share": round(float((cls != 255).mean()), 4),
         "overlay": {"png": overlay_png(cls), "bounds": [[south, west], [north, east]]},
         "method": method,
+        "vegetation_ndvi_min": veg_min,
         "timing_s": {"search": round(t_search, 2), "read": round(t_read, 2), "total": round(time.monotonic() - t0, 2)},
     }

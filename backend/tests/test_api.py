@@ -88,3 +88,24 @@ def test_land_regions_and_region_in_result(client, monkeypatch):
     out = client.post("/api/land/analyze", headers=h, json={"latitude": 18.22, "longitude": 42.51, "region": "جازان"}).json()
     assert out["region"]["name"] == "Jazan" and out["region"]["how"] == "chosen"
     assert client.post("/api/land/analyze", headers=h, json={"region": "Atlantis"}).status_code == 422
+
+
+def test_points_outside_saudi_are_rejected(client):
+    h = auth_headers(client, "f@example.com")
+    for path, body in [
+        ("/api/yield/predict", {"crop": "wheat", "area_ha": 5, "latitude": 51.5, "longitude": -0.1}),
+        ("/api/crops/recommend", {"soil_ph": 7.8, "soil_ece": 2, "latitude": 30.0, "longitude": 31.2}),
+        ("/api/water/estimate", {"crop": "wheat", "planting_date": "2030-11-15", "latitude": 26.3, "longitude": 60.0}),
+        ("/api/farms", {"farm_name": "Cairo", "latitude": 30.0, "longitude": 31.2}),
+    ]:
+        r = client.post(path, headers=h, json=body)
+        assert r.status_code == 422, path
+        assert "outside Saudi Arabia" in r.text
+
+
+def test_farm_gets_region_name(client):
+    h = auth_headers(client, "g@example.com")
+    farm = client.post("/api/farms", headers=h, json={"farm_name": "Abha farm", "latitude": 18.2, "longitude": 42.5}).json()
+    assert farm["location_name"] == "Asir"
+    farm = client.post("/api/farms", headers=h, json={"farm_name": "Named", "location_name": "Wadi X", "latitude": 26.3, "longitude": 43.9}).json()
+    assert farm["location_name"] == "Wadi X"

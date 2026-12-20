@@ -1,7 +1,7 @@
 {
   "model_name": "change_ensemble",
-  "version": "yield-change-ens-20261212",
-  "trained_at": "2026-12-12T21:34:11.831187+00:00",
+  "version": "yield-change-ens-20261220",
+  "trained_at": "2026-12-20T20:04:35.805532+00:00",
   "sklearn_version": "1.10.0",
   "target": "log(yield / last season's yield), clipped to \u00b10.5 when fitting",
   "members": [
@@ -92,8 +92,8 @@
     },
     "change_ensemble_climate": {
       "n": 834,
-      "mae": 1.917,
-      "rmse": 5.208,
+      "mae": 1.918,
+      "rmse": 5.209,
       "r2": 0.952,
       "mape_pct": 13.3
     },
@@ -157,8 +157,8 @@
     },
     "change_ensemble_climate": {
       "n": 932,
-      "mae": 1.805,
-      "rmse": 5.095,
+      "mae": 1.806,
+      "rmse": 5.096,
       "r2": 0.924,
       "mape_pct": 12.3
     },
@@ -216,7 +216,7 @@
     "change_ensemble_climate": {
       "n": 54,
       "mae": 2.202,
-      "rmse": 4.329,
+      "rmse": 4.328,
       "r2": 0.888,
       "mape_pct": 10.3
     },
@@ -374,7 +374,24 @@
     "method": "split-conformal on rolling validation errors, relative",
     "relative_q": 0.1922,
     "nominal_coverage": 0.8,
-    "test_coverage": 0.838
+    "test_coverage": 0.838,
+    "relative_q_by_crop": {
+      "barley": 0.3074,
+      "date_palm": 0.156,
+      "onion": 0.1439,
+      "potato": 0.1781,
+      "tomato": 0.1518,
+      "wheat": 0.2309
+    },
+    "test_coverage_by_crop": {
+      "barley": 0.778,
+      "date_palm": 0.847,
+      "onion": 0.904,
+      "potato": 0.91,
+      "tomato": 0.812,
+      "wheat": 0.795
+    },
+    "test_coverage_with_crop_widths": 0.842
   },
   "feature_importance": [
     {
@@ -394,6 +411,120 @@
       "importance": 0.0412
     }
   ],
+  "date_palm_study": {
+    "designs": {
+      "last_year": {
+        "validation": {
+          "n": 160,
+          "mae": 1.11,
+          "rmse": 3.194,
+          "r2": 0.894,
+          "mape_pct": 10.7
+        },
+        "validation_saudi_mae": 0.54,
+        "test": {
+          "n": 144,
+          "mae": 0.725,
+          "rmse": 1.394,
+          "r2": 0.97,
+          "mape_pct": 9.8
+        },
+        "test_saudi_mae": 1.016
+      },
+      "mean_3_seasons": {
+        "validation": {
+          "n": 160,
+          "mae": 1.402,
+          "rmse": 3.441,
+          "r2": 0.877,
+          "mape_pct": 14.0
+        },
+        "validation_saudi_mae": 0.506,
+        "test": {
+          "n": 144,
+          "mae": 1.083,
+          "rmse": 1.839,
+          "r2": 0.948,
+          "mape_pct": 12.3
+        },
+        "test_saudi_mae": 1.735
+      },
+      "damped_to_3_season_mean": {
+        "validation": {
+          "n": 160,
+          "mae": 1.11,
+          "rmse": 3.168,
+          "r2": 0.896,
+          "mape_pct": 10.7
+        },
+        "validation_saudi_mae": 0.538,
+        "test": {
+          "n": 144,
+          "mae": 0.733,
+          "rmse": 1.401,
+          "r2": 0.97,
+          "mape_pct": 9.9
+        },
+        "test_saudi_mae": 1.039
+      },
+      "palm_only_change_ensemble": {
+        "validation": {
+          "n": 160,
+          "mae": 1.141,
+          "rmse": 3.158,
+          "r2": 0.896,
+          "mape_pct": 10.9
+        },
+        "validation_saudi_mae": 0.544,
+        "test": {
+          "n": 144,
+          "mae": 0.771,
+          "rmse": 1.457,
+          "r2": 0.968,
+          "mape_pct": 10.1
+        },
+        "test_saudi_mae": 1.065
+      },
+      "palm_only_climate_change_ridge": {
+        "validation": {
+          "n": 160,
+          "mae": 1.141,
+          "rmse": 3.209,
+          "r2": 0.893,
+          "mape_pct": 11.0
+        },
+        "validation_saudi_mae": 0.545,
+        "test": {
+          "n": 144,
+          "mae": 0.766,
+          "rmse": 1.458,
+          "r2": 0.968,
+          "mape_pct": 10.2
+        },
+        "test_saudi_mae": 0.981
+      },
+      "palm_only_trend_and_climate": {
+        "validation": {
+          "n": 160,
+          "mae": 1.149,
+          "rmse": 3.175,
+          "r2": 0.895,
+          "mape_pct": 11.0
+        },
+        "validation_saudi_mae": 0.547,
+        "test": {
+          "n": 144,
+          "mae": 0.777,
+          "rmse": 1.451,
+          "r2": 0.968,
+          "mape_pct": 10.2
+        },
+        "test_saudi_mae": 1.042
+      }
+    },
+    "chosen": "last_year",
+    "rows": 540
+  },
   "saudi_history": {
     "barley": {
       "2010": 6.9277,

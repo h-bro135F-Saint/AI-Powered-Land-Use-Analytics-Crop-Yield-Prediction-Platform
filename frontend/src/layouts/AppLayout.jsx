@@ -41,19 +41,20 @@ export default function AppLayout() {
 
   return (
     <div className="flex min-h-full">
-      <aside className={`fixed inset-y-0 z-20 w-64 shrink-0 bg-forest-900 p-4 transition-transform md:static ${open ? '' : 'max-md:ltr:-translate-x-full max-md:rtl:translate-x-full'}`}>
+      {open && <div className="fixed inset-0 z-10 bg-black/40 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />}
+      <aside className={`fixed inset-y-0 start-0 z-20 overflow-y-auto w-64 shrink-0 bg-forest-900 p-4 transition-transform md:static ${open ? '' : 'max-md:ltr:-translate-x-full max-md:rtl:translate-x-full'}`}>
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2 text-lg font-semibold text-white">
             <Leaf className="text-forest-200" /> {t('brand')}
           </div>
-          <button className="text-white md:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X /></button>
+          <button className="text-white md:hidden" onClick={() => setOpen(false)} aria-label={t('closeMenu')}><X /></button>
         </div>
         {links}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3">
-          <button className="md:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></button>
-          <div className="hidden text-sm text-gray-500 sm:block">Coverage: <span className="font-medium text-gray-800">all 13 Saudi regions</span></div>
+          <button className="md:hidden" onClick={() => setOpen(true)} aria-label={t('openMenu')}><Menu /></button>
+          <div className="hidden text-sm text-gray-500 sm:block">{t('coverage')} <span className="font-medium text-gray-800">{t('allRegions')}</span></div>
           <div className="flex items-center gap-3 text-sm">
             <button className="rounded-md border border-gray-300 px-2 py-1" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>
               {lang === 'en' ? 'العربية' : 'English'}

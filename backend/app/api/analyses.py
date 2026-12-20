@@ -10,7 +10,7 @@ from app.core.config import settings
 from app.database.session import get_db
 from app.models import Analysis, User
 from app.schemas import AnalysisOut, AnalysisSummary, LandIn, RecommendIn, WaterIn, YieldIn
-from app.ml.regions import REGIONS, region_list, resolve_region
+from app.ml.regions import REGIONS, nearest_region, region_list, resolve_region
 from app.services import elevation as elevation_svc
 from app.services import land, region_profiles, weather, yield_service
 from app.services.crops import CROPS, get_crop
@@ -168,7 +168,12 @@ def water_estimate(body: WaterIn, user: User = Depends(current_user), db: Sessio
     except KeyError as e:
         raise HTTPException(422, str(e)) from e
     n_days = sum(crop.stage_days)
-    elevation = body.elevation_m if body.elevation_m is not None else settings.pilot_elevation_m
+    elevation = body.elevation_m
+    if elevation is None:
+        # Height matters for the psychrometric constant; Abha (2,200 m) is not Buraydah (650 m).
+        elevation = elevation_svc.point_elevation(round(body.latitude, 4), round(body.longitude, 4))
+    if elevation is None:
+        elevation = region_profiles.profile(nearest_region(body.latitude, body.longitude))["elevation_m"]
     season_end = body.planting_date + timedelta(days=n_days - 1)
     last_available = date.today() - timedelta(days=7)  # NASA POWER lags by a few days
     try:
@@ -261,7 +266,7 @@ def land_analyze(body: LandIn, user: User = Depends(current_user), db: Session =
     except KeyError as e:
         raise HTTPException(422, str(e.args[0])) from e
     try:
-        out = land.analyse_point(body.latitude, body.longitude, start, end, body.half_size_m, body.max_cloud)
+        out = land.analyse_point(body.latitude, body.longitude, start, end, body.half_size_m, body.max_cloud, region)
     except land.LandUnavailable as e:
         raise HTTPException(503, str(e)) from e
     ar, zone, _, _ = REGIONS[region]

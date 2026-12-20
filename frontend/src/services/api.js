@@ -19,10 +19,23 @@ api.interceptors.response.use(
   },
 )
 
-export function errorMessage(err) {
-  const d = err?.response?.data?.detail
-  if (Array.isArray(d)) return d.map((x) => `${x.loc?.slice(-1)[0]}: ${x.msg}`).join('; ')
-  return d || err?.message || 'Something went wrong'
+// Turns an API error into one readable sentence. Pass the i18n `t` to get the
+// messages the UI knows in the current language.
+export function errorMessage(err, t) {
+  const tr = (k, fallback) => (t ? t(k) : fallback)
+  if (err?.response?.status === 429) return err.response.data?.detail || 'Too many requests, slow down.'
+  if (err && !err.response && err.request) return tr('networkError', 'Cannot reach the server. Check your connection and try again.')
+  let d = err?.response?.data?.detail
+  if (Array.isArray(d)) {
+    d = d.map((x) => {
+      const field = x.loc?.filter((p) => p !== 'body').slice(-1)[0]
+      const msg = String(x.msg || '').replace(/^Value error, /, '')
+      return field != null ? `${field}: ${msg}` : msg
+    }).join('; ')
+  }
+  if (typeof d === 'string' && d.includes('outside Saudi Arabia')) return tr('outsideSaudi', d)
+  if (d && typeof d !== 'string') d = JSON.stringify(d)
+  return d || err?.message || tr('genericError', 'Something went wrong')
 }
 
 export async function download(url, filename, { method = 'get', data } = {}) {

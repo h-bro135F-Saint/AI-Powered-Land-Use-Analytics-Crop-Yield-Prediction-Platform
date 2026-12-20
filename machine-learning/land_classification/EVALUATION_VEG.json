@@ -1,0 +1,1115 @@
+{
+  "version": "veg-hgb-20261220",
+  "trained_at": "2026-12-20T20:05:15+00:00",
+  "features": [
+    "blue",
+    "green",
+    "red",
+    "nir",
+    "swir16",
+    "swir22",
+    "ndvi",
+    "ndwi",
+    "ndbi",
+    "swir_ratio",
+    "brightness",
+    "nir_std5",
+    "nir_std11",
+    "red_std5",
+    "ndbi_std5",
+    "brightness_mean11",
+    "savi",
+    "msavi",
+    "ndvi_mean5",
+    "ndvi_mean11",
+    "ndvi_std5",
+    "green_red"
+  ],
+  "threshold": 0.7,
+  "threshold_f1_cv": {
+    "0.3": 0.592,
+    "0.35": 0.612,
+    "0.4": 0.63,
+    "0.45": 0.646,
+    "0.5": 0.66,
+    "0.55": 0.672,
+    "0.6": 0.682,
+    "0.65": 0.689,
+    "0.7": 0.693,
+    "0.75": 0.692,
+    "0.8": 0.679,
+    "0.85": 0.646
+  },
+  "sklearn_version": "1.10.0",
+  "label_source": "ESA WorldCover 2021 v200; vegetation = classes 10, 20, 30, 40, 90, 95",
+  "train_scenes": [
+    "S2A_37RFM_20261024",
+    "S2A_37RGL_20261024",
+    "S2A_38QME_20261018",
+    "S2A_38QPF_20261015",
+    "S2B_37QED_20261027",
+    "S2B_37QGC_20261123",
+    "S2B_37RBM_20261112",
+    "S2B_37REH_20261116",
+    "S2B_37RFP_20261030",
+    "S2B_37RFQ_20261109",
+    "S2B_38QKD_20261031",
+    "S2B_38QKF_20261123",
+    "S2B_38RLP_20261014",
+    "S2B_38RLQ_20261014",
+    "S2B_38RPN_20261120",
+    "S2B_39RUJ_20261018",
+    "S2B_39RVK_20261015",
+    "S2C_37QFD_20261022"
+  ],
+  "train_windows": 264,
+  "train_pixels": 590310,
+  "test_scenes": [
+    "S2B_37QFD_20261126",
+    "S2B_37QGC_20261213",
+    "S2B_37RFM_20261206",
+    "S2B_37RFQ_20261209",
+    "S2B_37RGL_20261126",
+    "S2B_38QKD_20261001",
+    "S2B_38QKF_20261213",
+    "S2B_38QME_20261031",
+    "S2B_38QPF_20261028",
+    "S2B_39RUJ_20261117",
+    "S2B_39RVK_20261025",
+    "S2C_37QED_20261101",
+    "S2C_37RBM_20261207",
+    "S2C_37REH_20261121",
+    "S2C_37RFP_20261214",
+    "S2C_38RLQ_20261218",
+    "S2C_38RPN_20261205"
+  ],
+  "test_windows": 164,
+  "cv_leave_one_region_out": {
+    "ndvi_0.20": {
+      "all": {
+        "precision": 0.766,
+        "recall": 0.539,
+        "f1": 0.632,
+        "pred_share": 0.1128,
+        "ref_share": 0.1605
+      },
+      "Al-Baha": {
+        "precision": 0.636,
+        "recall": 0.647,
+        "f1": 0.641,
+        "pred_share": 0.278,
+        "ref_share": 0.2733
+      },
+      "Al-Jouf": {
+        "precision": 0.751,
+        "recall": 0.626,
+        "f1": 0.683,
+        "pred_share": 0.0507,
+        "ref_share": 0.0609
+      },
+      "Asir": {
+        "precision": 0.952,
+        "recall": 0.564,
+        "f1": 0.709,
+        "pred_share": 0.2117,
+        "ref_share": 0.3572
+      },
+      "Eastern Province": {
+        "precision": 0.718,
+        "recall": 0.797,
+        "f1": 0.756,
+        "pred_share": 0.2069,
+        "ref_share": 0.1864
+      },
+      "Hail": {
+        "precision": 0.758,
+        "recall": 0.472,
+        "f1": 0.582,
+        "pred_share": 0.049,
+        "ref_share": 0.0785
+      },
+      "Jazan": {
+        "precision": 0.888,
+        "recall": 0.615,
+        "f1": 0.727,
+        "pred_share": 0.4464,
+        "ref_share": 0.6443
+      },
+      "Madinah": {
+        "precision": 0.75,
+        "recall": 0.85,
+        "f1": 0.797,
+        "pred_share": 0.1606,
+        "ref_share": 0.1418
+      },
+      "Makkah": {
+        "precision": 0.656,
+        "recall": 0.245,
+        "f1": 0.357,
+        "pred_share": 0.0943,
+        "ref_share": 0.2522
+      },
+      "Najran": {
+        "precision": 0.83,
+        "recall": 0.591,
+        "f1": 0.691,
+        "pred_share": 0.0469,
+        "ref_share": 0.0658
+      },
+      "Northern Borders": {
+        "precision": 0.631,
+        "recall": 0.531,
+        "f1": 0.576,
+        "pred_share": 0.0182,
+        "ref_share": 0.0216
+      },
+      "Qassim": {
+        "precision": 0.765,
+        "recall": 0.366,
+        "f1": 0.495,
+        "pred_share": 0.0484,
+        "ref_share": 0.1013
+      },
+      "Riyadh": {
+        "precision": 0.612,
+        "recall": 0.676,
+        "f1": 0.642,
+        "pred_share": 0.0551,
+        "ref_share": 0.0499
+      },
+      "Tabuk": {
+        "precision": 0.696,
+        "recall": 0.395,
+        "f1": 0.504,
+        "pred_share": 0.0782,
+        "ref_share": 0.1376
+      },
+      "landscape:coast": {
+        "precision": 0.77,
+        "recall": 0.634,
+        "f1": 0.695,
+        "pred_share": 0.2972,
+        "ref_share": 0.3611
+      },
+      "landscape:inland": {
+        "precision": 0.761,
+        "recall": 0.565,
+        "f1": 0.649,
+        "pred_share": 0.0706,
+        "ref_share": 0.0951
+      },
+      "landscape:mountain": {
+        "precision": 0.769,
+        "recall": 0.435,
+        "f1": 0.556,
+        "pred_share": 0.1867,
+        "ref_share": 0.3295
+      },
+      "landscape:sand": {
+        "precision": 0.763,
+        "recall": 0.728,
+        "f1": 0.745,
+        "pred_share": 0.0319,
+        "ref_share": 0.0334
+      }
+    },
+    "ndvi_0.15": {
+      "all": {
+        "precision": 0.699,
+        "recall": 0.671,
+        "f1": 0.685,
+        "pred_share": 0.154,
+        "ref_share": 0.1605
+      },
+      "Al-Baha": {
+        "precision": 0.576,
+        "recall": 0.839,
+        "f1": 0.683,
+        "pred_share": 0.3982,
+        "ref_share": 0.2733
+      },
+      "Al-Jouf": {
+        "precision": 0.679,
+        "recall": 0.711,
+        "f1": 0.695,
+        "pred_share": 0.0638,
+        "ref_share": 0.0609
+      },
+      "Asir": {
+        "precision": 0.879,
+        "recall": 0.739,
+        "f1": 0.803,
+        "pred_share": 0.3002,
+        "ref_share": 0.3572
+      },
+      "Eastern Province": {
+        "precision": 0.663,
+        "recall": 0.875,
+        "f1": 0.754,
+        "pred_share": 0.2459,
+        "ref_share": 0.1864
+      },
+      "Hail": {
+        "precision": 0.708,
+        "recall": 0.563,
+        "f1": 0.627,
+        "pred_share": 0.0624,
+        "ref_share": 0.0785
+      },
+      "Jazan": {
+        "precision": 0.825,
+        "recall": 0.71,
+        "f1": 0.763,
+        "pred_share": 0.5547,
+        "ref_share": 0.6443
+      },
+      "Madinah": {
+        "precision": 0.609,
+        "recall": 0.9,
+        "f1": 0.727,
+        "pred_share": 0.2095,
+        "ref_share": 0.1418
+      },
+      "Makkah": {
+        "precision": 0.656,
+        "recall": 0.461,
+        "f1": 0.541,
+        "pred_share": 0.1774,
+        "ref_share": 0.2522
+      },
+      "Najran": {
+        "precision": 0.775,
+        "recall": 0.714,
+        "f1": 0.743,
+        "pred_share": 0.0606,
+        "ref_share": 0.0658
+      },
+      "Northern Borders": {
+        "precision": 0.495,
+        "recall": 0.675,
+        "f1": 0.571,
+        "pred_share": 0.0295,
+        "ref_share": 0.0216
+      },
+      "Qassim": {
+        "precision": 0.69,
+        "recall": 0.425,
+        "f1": 0.526,
+        "pred_share": 0.0623,
+        "ref_share": 0.1013
+      },
+      "Riyadh": {
+        "precision": 0.539,
+        "recall": 0.782,
+        "f1": 0.638,
+        "pred_share": 0.0724,
+        "ref_share": 0.0499
+      },
+      "Tabuk": {
+        "precision": 0.641,
+        "recall": 0.514,
+        "f1": 0.57,
+        "pred_share": 0.1103,
+        "ref_share": 0.1376
+      },
+      "landscape:coast": {
+        "precision": 0.702,
+        "recall": 0.728,
+        "f1": 0.715,
+        "pred_share": 0.3742,
+        "ref_share": 0.3611
+      },
+      "landscape:inland": {
+        "precision": 0.678,
+        "recall": 0.651,
+        "f1": 0.664,
+        "pred_share": 0.0912,
+        "ref_share": 0.0951
+      },
+      "landscape:mountain": {
+        "precision": 0.718,
+        "recall": 0.642,
+        "f1": 0.678,
+        "pred_share": 0.2947,
+        "ref_share": 0.3295
+      },
+      "landscape:sand": {
+        "precision": 0.7,
+        "recall": 0.809,
+        "f1": 0.751,
+        "pred_share": 0.0386,
+        "ref_share": 0.0334
+      }
+    },
+    "by_region": {
+      "all": {
+        "precision": 0.732,
+        "recall": 0.636,
+        "f1": 0.681,
+        "pred_share": 0.1395,
+        "ref_share": 0.1605
+      },
+      "Al-Baha": {
+        "precision": 0.576,
+        "recall": 0.839,
+        "f1": 0.683,
+        "pred_share": 0.3982,
+        "ref_share": 0.2733
+      },
+      "Al-Jouf": {
+        "precision": 0.751,
+        "recall": 0.626,
+        "f1": 0.683,
+        "pred_share": 0.0507,
+        "ref_share": 0.0609
+      },
+      "Asir": {
+        "precision": 0.879,
+        "recall": 0.739,
+        "f1": 0.803,
+        "pred_share": 0.3002,
+        "ref_share": 0.3572
+      },
+      "Eastern Province": {
+        "precision": 0.718,
+        "recall": 0.797,
+        "f1": 0.756,
+        "pred_share": 0.2069,
+        "ref_share": 0.1864
+      },
+      "Hail": {
+        "precision": 0.758,
+        "recall": 0.472,
+        "f1": 0.582,
+        "pred_share": 0.049,
+        "ref_share": 0.0785
+      },
+      "Jazan": {
+        "precision": 0.825,
+        "recall": 0.71,
+        "f1": 0.763,
+        "pred_share": 0.5547,
+        "ref_share": 0.6443
+      },
+      "Madinah": {
+        "precision": 0.75,
+        "recall": 0.85,
+        "f1": 0.797,
+        "pred_share": 0.1606,
+        "ref_share": 0.1418
+      },
+      "Makkah": {
+        "precision": 0.656,
+        "recall": 0.461,
+        "f1": 0.541,
+        "pred_share": 0.1774,
+        "ref_share": 0.2522
+      },
+      "Najran": {
+        "precision": 0.83,
+        "recall": 0.591,
+        "f1": 0.691,
+        "pred_share": 0.0469,
+        "ref_share": 0.0658
+      },
+      "Northern Borders": {
+        "precision": 0.631,
+        "recall": 0.531,
+        "f1": 0.576,
+        "pred_share": 0.0182,
+        "ref_share": 0.0216
+      },
+      "Qassim": {
+        "precision": 0.765,
+        "recall": 0.366,
+        "f1": 0.495,
+        "pred_share": 0.0484,
+        "ref_share": 0.1013
+      },
+      "Riyadh": {
+        "precision": 0.612,
+        "recall": 0.676,
+        "f1": 0.642,
+        "pred_share": 0.0551,
+        "ref_share": 0.0499
+      },
+      "Tabuk": {
+        "precision": 0.696,
+        "recall": 0.395,
+        "f1": 0.504,
+        "pred_share": 0.0782,
+        "ref_share": 0.1376
+      },
+      "landscape:coast": {
+        "precision": 0.718,
+        "recall": 0.715,
+        "f1": 0.716,
+        "pred_share": 0.3594,
+        "ref_share": 0.3611
+      },
+      "landscape:inland": {
+        "precision": 0.761,
+        "recall": 0.565,
+        "f1": 0.649,
+        "pred_share": 0.0706,
+        "ref_share": 0.0951
+      },
+      "landscape:mountain": {
+        "precision": 0.718,
+        "recall": 0.642,
+        "f1": 0.678,
+        "pred_share": 0.2947,
+        "ref_share": 0.3295
+      },
+      "landscape:sand": {
+        "precision": 0.763,
+        "recall": 0.728,
+        "f1": 0.745,
+        "pred_share": 0.0319,
+        "ref_share": 0.0334
+      }
+    },
+    "model": {
+      "all": {
+        "precision": 0.647,
+        "recall": 0.746,
+        "f1": 0.693,
+        "pred_share": 0.185,
+        "ref_share": 0.1605
+      },
+      "Al-Baha": {
+        "precision": 0.562,
+        "recall": 0.865,
+        "f1": 0.681,
+        "pred_share": 0.4207,
+        "ref_share": 0.2733
+      },
+      "Al-Jouf": {
+        "precision": 0.582,
+        "recall": 0.764,
+        "f1": 0.66,
+        "pred_share": 0.0799,
+        "ref_share": 0.0609
+      },
+      "Asir": {
+        "precision": 0.88,
+        "recall": 0.607,
+        "f1": 0.718,
+        "pred_share": 0.2465,
+        "ref_share": 0.3572
+      },
+      "Eastern Province": {
+        "precision": 0.694,
+        "recall": 0.843,
+        "f1": 0.761,
+        "pred_share": 0.2266,
+        "ref_share": 0.1864
+      },
+      "Hail": {
+        "precision": 0.588,
+        "recall": 0.806,
+        "f1": 0.68,
+        "pred_share": 0.1076,
+        "ref_share": 0.0785
+      },
+      "Jazan": {
+        "precision": 0.739,
+        "recall": 0.854,
+        "f1": 0.792,
+        "pred_share": 0.7453,
+        "ref_share": 0.6443
+      },
+      "Madinah": {
+        "precision": 0.673,
+        "recall": 0.905,
+        "f1": 0.772,
+        "pred_share": 0.1908,
+        "ref_share": 0.1418
+      },
+      "Makkah": {
+        "precision": 0.731,
+        "recall": 0.622,
+        "f1": 0.672,
+        "pred_share": 0.2145,
+        "ref_share": 0.2522
+      },
+      "Najran": {
+        "precision": 0.781,
+        "recall": 0.726,
+        "f1": 0.752,
+        "pred_share": 0.0611,
+        "ref_share": 0.0658
+      },
+      "Northern Borders": {
+        "precision": 0.268,
+        "recall": 0.706,
+        "f1": 0.389,
+        "pred_share": 0.0568,
+        "ref_share": 0.0216
+      },
+      "Qassim": {
+        "precision": 0.63,
+        "recall": 0.565,
+        "f1": 0.595,
+        "pred_share": 0.0908,
+        "ref_share": 0.1013
+      },
+      "Riyadh": {
+        "precision": 0.268,
+        "recall": 0.881,
+        "f1": 0.411,
+        "pred_share": 0.1637,
+        "ref_share": 0.0499
+      },
+      "Tabuk": {
+        "precision": 0.492,
+        "recall": 0.805,
+        "f1": 0.611,
+        "pred_share": 0.2248,
+        "ref_share": 0.1376
+      },
+      "landscape:coast": {
+        "precision": 0.683,
+        "recall": 0.823,
+        "f1": 0.747,
+        "pred_share": 0.4351,
+        "ref_share": 0.3611
+      },
+      "landscape:inland": {
+        "precision": 0.57,
+        "recall": 0.75,
+        "f1": 0.648,
+        "pred_share": 0.1252,
+        "ref_share": 0.0951
+      },
+      "landscape:mountain": {
+        "precision": 0.718,
+        "recall": 0.679,
+        "f1": 0.698,
+        "pred_share": 0.3119,
+        "ref_share": 0.3295
+      },
+      "landscape:sand": {
+        "precision": 0.629,
+        "recall": 0.896,
+        "f1": 0.739,
+        "pred_share": 0.0476,
+        "ref_share": 0.0334
+      }
+    }
+  },
+  "test": {
+    "ndvi_0.20": {
+      "all": {
+        "precision": 0.783,
+        "recall": 0.61,
+        "f1": 0.685,
+        "pred_share": 0.1185,
+        "ref_share": 0.1521
+      },
+      "Al-Baha": {
+        "precision": 0.861,
+        "recall": 0.627,
+        "f1": 0.726,
+        "pred_share": 0.2692,
+        "ref_share": 0.3694
+      },
+      "Al-Jouf": {
+        "precision": 0.745,
+        "recall": 0.653,
+        "f1": 0.696,
+        "pred_share": 0.0371,
+        "ref_share": 0.0423
+      },
+      "Asir": {
+        "precision": 0.964,
+        "recall": 0.868,
+        "f1": 0.913,
+        "pred_share": 0.409,
+        "ref_share": 0.4542
+      },
+      "Eastern Province": {
+        "precision": 0.532,
+        "recall": 0.888,
+        "f1": 0.665,
+        "pred_share": 0.1381,
+        "ref_share": 0.0827
+      },
+      "Hail": {
+        "precision": 0.673,
+        "recall": 0.509,
+        "f1": 0.58,
+        "pred_share": 0.0708,
+        "ref_share": 0.0936
+      },
+      "Jazan": {
+        "precision": 0.718,
+        "recall": 0.516,
+        "f1": 0.6,
+        "pred_share": 0.2331,
+        "ref_share": 0.3246
+      },
+      "Madinah": {
+        "precision": 0.646,
+        "recall": 0.839,
+        "f1": 0.73,
+        "pred_share": 0.0372,
+        "ref_share": 0.0286
+      },
+      "Makkah": {
+        "precision": 0.777,
+        "recall": 0.436,
+        "f1": 0.558,
+        "pred_share": 0.167,
+        "ref_share": 0.298
+      },
+      "Najran": {
+        "precision": 0.75,
+        "recall": 0.289,
+        "f1": 0.418,
+        "pred_share": 0.0091,
+        "ref_share": 0.0237
+      },
+      "Northern Borders": {
+        "precision": 0.644,
+        "recall": 0.801,
+        "f1": 0.714,
+        "pred_share": 0.0253,
+        "ref_share": 0.0203
+      },
+      "Qassim": {
+        "precision": 0.729,
+        "recall": 0.517,
+        "f1": 0.605,
+        "pred_share": 0.1467,
+        "ref_share": 0.2067
+      },
+      "Riyadh": {
+        "precision": 0.623,
+        "recall": 0.742,
+        "f1": 0.677,
+        "pred_share": 0.074,
+        "ref_share": 0.0621
+      },
+      "Tabuk": {
+        "precision": 0.809,
+        "recall": 0.486,
+        "f1": 0.607,
+        "pred_share": 0.0731,
+        "ref_share": 0.1215
+      },
+      "landscape:coast": {
+        "precision": 0.565,
+        "recall": 0.584,
+        "f1": 0.574,
+        "pred_share": 0.1753,
+        "ref_share": 0.1697
+      },
+      "landscape:inland": {
+        "precision": 0.707,
+        "recall": 0.579,
+        "f1": 0.636,
+        "pred_share": 0.0633,
+        "ref_share": 0.0774
+      },
+      "landscape:mountain": {
+        "precision": 0.91,
+        "recall": 0.628,
+        "f1": 0.744,
+        "pred_share": 0.3016,
+        "ref_share": 0.437
+      },
+      "landscape:sand": {
+        "precision": 0.772,
+        "recall": 0.72,
+        "f1": 0.745,
+        "pred_share": 0.0225,
+        "ref_share": 0.0241
+      }
+    },
+    "ndvi_0.15": {
+      "all": {
+        "precision": 0.684,
+        "recall": 0.749,
+        "f1": 0.715,
+        "pred_share": 0.1666,
+        "ref_share": 0.1521
+      },
+      "Al-Baha": {
+        "precision": 0.729,
+        "recall": 0.78,
+        "f1": 0.754,
+        "pred_share": 0.3948,
+        "ref_share": 0.3694
+      },
+      "Al-Jouf": {
+        "precision": 0.657,
+        "recall": 0.792,
+        "f1": 0.718,
+        "pred_share": 0.051,
+        "ref_share": 0.0423
+      },
+      "Asir": {
+        "precision": 0.92,
+        "recall": 0.94,
+        "f1": 0.93,
+        "pred_share": 0.464,
+        "ref_share": 0.4542
+      },
+      "Eastern Province": {
+        "precision": 0.44,
+        "recall": 0.936,
+        "f1": 0.599,
+        "pred_share": 0.1761,
+        "ref_share": 0.0827
+      },
+      "Hail": {
+        "precision": 0.552,
+        "recall": 0.623,
+        "f1": 0.585,
+        "pred_share": 0.1056,
+        "ref_share": 0.0936
+      },
+      "Jazan": {
+        "precision": 0.667,
+        "recall": 0.601,
+        "f1": 0.632,
+        "pred_share": 0.2925,
+        "ref_share": 0.3246
+      },
+      "Madinah": {
+        "precision": 0.444,
+        "recall": 0.883,
+        "f1": 0.591,
+        "pred_share": 0.057,
+        "ref_share": 0.0286
+      },
+      "Makkah": {
+        "precision": 0.713,
+        "recall": 0.691,
+        "f1": 0.702,
+        "pred_share": 0.2888,
+        "ref_share": 0.298
+      },
+      "Najran": {
+        "precision": 0.643,
+        "recall": 0.398,
+        "f1": 0.491,
+        "pred_share": 0.0146,
+        "ref_share": 0.0237
+      },
+      "Northern Borders": {
+        "precision": 0.508,
+        "recall": 0.885,
+        "f1": 0.646,
+        "pred_share": 0.0354,
+        "ref_share": 0.0203
+      },
+      "Qassim": {
+        "precision": 0.548,
+        "recall": 0.647,
+        "f1": 0.593,
+        "pred_share": 0.2439,
+        "ref_share": 0.2067
+      },
+      "Riyadh": {
+        "precision": 0.514,
+        "recall": 0.788,
+        "f1": 0.622,
+        "pred_share": 0.0951,
+        "ref_share": 0.0621
+      },
+      "Tabuk": {
+        "precision": 0.725,
+        "recall": 0.605,
+        "f1": 0.659,
+        "pred_share": 0.1013,
+        "ref_share": 0.1215
+      },
+      "landscape:coast": {
+        "precision": 0.5,
+        "recall": 0.66,
+        "f1": 0.569,
+        "pred_share": 0.2242,
+        "ref_share": 0.1697
+      },
+      "landscape:inland": {
+        "precision": 0.571,
+        "recall": 0.685,
+        "f1": 0.623,
+        "pred_share": 0.0927,
+        "ref_share": 0.0774
+      },
+      "landscape:mountain": {
+        "precision": 0.817,
+        "recall": 0.802,
+        "f1": 0.809,
+        "pred_share": 0.4292,
+        "ref_share": 0.437
+      },
+      "landscape:sand": {
+        "precision": 0.701,
+        "recall": 0.821,
+        "f1": 0.757,
+        "pred_share": 0.0282,
+        "ref_share": 0.0241
+      }
+    },
+    "by_region": {
+      "all": {
+        "precision": 0.738,
+        "recall": 0.716,
+        "f1": 0.727,
+        "pred_share": 0.1475,
+        "ref_share": 0.1521
+      },
+      "Al-Baha": {
+        "precision": 0.729,
+        "recall": 0.78,
+        "f1": 0.754,
+        "pred_share": 0.3948,
+        "ref_share": 0.3694
+      },
+      "Al-Jouf": {
+        "precision": 0.745,
+        "recall": 0.653,
+        "f1": 0.696,
+        "pred_share": 0.0371,
+        "ref_share": 0.0423
+      },
+      "Asir": {
+        "precision": 0.92,
+        "recall": 0.94,
+        "f1": 0.93,
+        "pred_share": 0.464,
+        "ref_share": 0.4542
+      },
+      "Eastern Province": {
+        "precision": 0.532,
+        "recall": 0.888,
+        "f1": 0.665,
+        "pred_share": 0.1381,
+        "ref_share": 0.0827
+      },
+      "Hail": {
+        "precision": 0.673,
+        "recall": 0.509,
+        "f1": 0.58,
+        "pred_share": 0.0708,
+        "ref_share": 0.0936
+      },
+      "Jazan": {
+        "precision": 0.667,
+        "recall": 0.601,
+        "f1": 0.632,
+        "pred_share": 0.2925,
+        "ref_share": 0.3246
+      },
+      "Madinah": {
+        "precision": 0.646,
+        "recall": 0.839,
+        "f1": 0.73,
+        "pred_share": 0.0372,
+        "ref_share": 0.0286
+      },
+      "Makkah": {
+        "precision": 0.713,
+        "recall": 0.691,
+        "f1": 0.702,
+        "pred_share": 0.2888,
+        "ref_share": 0.298
+      },
+      "Najran": {
+        "precision": 0.75,
+        "recall": 0.289,
+        "f1": 0.418,
+        "pred_share": 0.0091,
+        "ref_share": 0.0237
+      },
+      "Northern Borders": {
+        "precision": 0.644,
+        "recall": 0.801,
+        "f1": 0.714,
+        "pred_share": 0.0253,
+        "ref_share": 0.0203
+      },
+      "Qassim": {
+        "precision": 0.729,
+        "recall": 0.517,
+        "f1": 0.605,
+        "pred_share": 0.1467,
+        "ref_share": 0.2067
+      },
+      "Riyadh": {
+        "precision": 0.623,
+        "recall": 0.742,
+        "f1": 0.677,
+        "pred_share": 0.074,
+        "ref_share": 0.0621
+      },
+      "Tabuk": {
+        "precision": 0.809,
+        "recall": 0.486,
+        "f1": 0.607,
+        "pred_share": 0.0731,
+        "ref_share": 0.1215
+      },
+      "landscape:coast": {
+        "precision": 0.528,
+        "recall": 0.654,
+        "f1": 0.584,
+        "pred_share": 0.2102,
+        "ref_share": 0.1697
+      },
+      "landscape:inland": {
+        "precision": 0.707,
+        "recall": 0.579,
+        "f1": 0.636,
+        "pred_share": 0.0633,
+        "ref_share": 0.0774
+      },
+      "landscape:mountain": {
+        "precision": 0.817,
+        "recall": 0.802,
+        "f1": 0.809,
+        "pred_share": 0.4292,
+        "ref_share": 0.437
+      },
+      "landscape:sand": {
+        "precision": 0.772,
+        "recall": 0.72,
+        "f1": 0.745,
+        "pred_share": 0.0225,
+        "ref_share": 0.0241
+      }
+    },
+    "model": {
+      "all": {
+        "precision": 0.622,
+        "recall": 0.802,
+        "f1": 0.7,
+        "pred_share": 0.1962,
+        "ref_share": 0.1521
+      },
+      "Al-Baha": {
+        "precision": 0.714,
+        "recall": 0.729,
+        "f1": 0.721,
+        "pred_share": 0.3767,
+        "ref_share": 0.3694
+      },
+      "Al-Jouf": {
+        "precision": 0.448,
+        "recall": 0.909,
+        "f1": 0.6,
+        "pred_share": 0.0859,
+        "ref_share": 0.0423
+      },
+      "Asir": {
+        "precision": 0.928,
+        "recall": 0.917,
+        "f1": 0.922,
+        "pred_share": 0.449,
+        "ref_share": 0.4542
+      },
+      "Eastern Province": {
+        "precision": 0.526,
+        "recall": 0.92,
+        "f1": 0.67,
+        "pred_share": 0.1447,
+        "ref_share": 0.0827
+      },
+      "Hail": {
+        "precision": 0.497,
+        "recall": 0.862,
+        "f1": 0.631,
+        "pred_share": 0.1622,
+        "ref_share": 0.0936
+      },
+      "Jazan": {
+        "precision": 0.582,
+        "recall": 0.709,
+        "f1": 0.639,
+        "pred_share": 0.3954,
+        "ref_share": 0.3246
+      },
+      "Madinah": {
+        "precision": 0.447,
+        "recall": 0.895,
+        "f1": 0.596,
+        "pred_share": 0.0574,
+        "ref_share": 0.0286
+      },
+      "Makkah": {
+        "precision": 0.718,
+        "recall": 0.714,
+        "f1": 0.716,
+        "pred_share": 0.2967,
+        "ref_share": 0.298
+      },
+      "Najran": {
+        "precision": 0.712,
+        "recall": 0.482,
+        "f1": 0.575,
+        "pred_share": 0.016,
+        "ref_share": 0.0237
+      },
+      "Northern Borders": {
+        "precision": 0.488,
+        "recall": 0.908,
+        "f1": 0.635,
+        "pred_share": 0.0378,
+        "ref_share": 0.0203
+      },
+      "Qassim": {
+        "precision": 0.41,
+        "recall": 0.877,
+        "f1": 0.559,
+        "pred_share": 0.4418,
+        "ref_share": 0.2067
+      },
+      "Riyadh": {
+        "precision": 0.318,
+        "recall": 0.851,
+        "f1": 0.463,
+        "pred_share": 0.1664,
+        "ref_share": 0.0621
+      },
+      "Tabuk": {
+        "precision": 0.641,
+        "recall": 0.865,
+        "f1": 0.736,
+        "pred_share": 0.1641,
+        "ref_share": 0.1215
+      },
+      "landscape:coast": {
+        "precision": 0.535,
+        "recall": 0.747,
+        "f1": 0.623,
+        "pred_share": 0.237,
+        "ref_share": 0.1697
+      },
+      "landscape:inland": {
+        "precision": 0.46,
+        "recall": 0.851,
+        "f1": 0.597,
+        "pred_share": 0.1433,
+        "ref_share": 0.0774
+      },
+      "landscape:mountain": {
+        "precision": 0.813,
+        "recall": 0.786,
+        "f1": 0.799,
+        "pred_share": 0.4221,
+        "ref_share": 0.437
+      },
+      "landscape:sand": {
+        "precision": 0.634,
+        "recall": 0.919,
+        "f1": 0.751,
+        "pred_share": 0.0349,
+        "ref_share": 0.0241
+      }
+    }
+  }
+}
