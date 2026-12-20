@@ -123,3 +123,16 @@ def test_sea_is_water():
     g, n, r, s = (reflectance(np.array([[v]]), "2026-10-01") for v in (326.0, 180.0, 232.0, 120.0))
     idx = indices(r, n, g, s)
     assert classify(idx["ndvi"], idx["ndwi"], idx["ndbi"])[0, 0] == 0
+
+
+def test_south_west_counts_sparser_vegetation():
+    from app.services.land import sparse_ndvi_threshold
+
+    ndvi = np.array([[0.17, 0.25]], dtype="float32")
+    zero = np.zeros_like(ndvi)
+    assert sparse_ndvi_threshold("Asir") == 0.15 and sparse_ndvi_threshold("Riyadh") == 0.20
+    assert sparse_ndvi_threshold(None) == 0.20
+    default = classify(ndvi, zero, zero)
+    south_west = classify(ndvi, zero, zero, veg_min=sparse_ndvi_threshold("Al-Baha"))
+    assert default[0, 0] != 2 and default[0, 1] == 2
+    assert south_west[0, 0] == 2 and south_west[0, 1] == 2

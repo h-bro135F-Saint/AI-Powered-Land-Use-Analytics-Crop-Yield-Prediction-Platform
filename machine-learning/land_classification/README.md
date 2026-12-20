@@ -2,7 +2,8 @@
 
 **Current state:** works in all 13 Saudi regions. `backend/app/services/land.py` reads a Sentinel-2 L2A window
 (10 m pixels) from the public Earth Search STAC catalogue. Water and vegetation
-come from fixed NDWI and NDVI thresholds; the rest is split into built-up and
+come from fixed NDWI and NDVI thresholds (vegetation from NDVI 0.15 in Asir, Al-Baha,
+Jazan and Makkah, 0.20 elsewhere; see `EVALUATION_VEG.md`); the rest is split into built-up and
 bare soil/desert by a gradient boosted classifier trained on ESA WorldCover
 labels (`train.py`, results in `EVALUATION.md`). Cloud and shadow pixels are
 masked with the Sen2Cor scene classification (SCL) band. Training tiles per

@@ -88,3 +88,13 @@ def test_predict_applies_regional_factor(monkeypatch):
         assert onion["region"]["name"] == "Qassim" and onion["region"]["factor"] == 1.0
     finally:
         yield_service._load.cache_clear()
+
+
+def test_yield_interval_uses_crop_width():
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "machine-learning" / "saved_models" / "yield_model.json"
+    meta = json.loads(path.read_text(encoding="utf-8"))
+    by_crop = meta["interval"].get("relative_q_by_crop", {})
+    assert "date_palm" in by_crop and 0 < by_crop["date_palm"] < 1

@@ -65,15 +65,20 @@ def read_worldcover(dst_crs, dst_transform, shape) -> np.ndarray:
     return out
 
 
-def pick_windows(scene: str, n: int, size: int, rng: np.random.Generator) -> list[tuple[int, int]]:
-    """Window offsets (10 m pixels) in the 10980 x 10980 tile: a third on towns."""
+VEG_CLASSES = (10, 20, 30, 40, 90, 95)  # tree, shrub, grass, cropland, wetland, mangrove
+
+
+def pick_windows(scene: str, n: int, size: int, rng: np.random.Generator, focus: str = "built") -> list[tuple[int, int]]:
+    """Window offsets (10 m pixels) in the 10980 x 10980 tile: a third on towns
+    (focus="built") or on vegetation (focus="veg"), the rest at random."""
     prefix = scene_prefix(scene)
     with rasterio.Env(**GDAL_ENV), rasterio.open(f"{prefix}/B04.tif") as src:
         crs, tr = src.crs, src.transform
     # WorldCover sampled on a 100 m grid, then built-up fraction per 1 km cell.
     wc = read_worldcover(crs, rasterio.Affine(tr.a * 10, 0, tr.c, 0, tr.e * 10, tr.f), (1098, 1098))
-    built = (wc[:1090, :1090] == 50).reshape(109, 10, 109, 10).mean(axis=(1, 3))
-    cells = np.argwhere(built > 0.15)
+    hit = (wc[:1090, :1090] == 50) if focus == "built" else np.isin(wc[:1090, :1090], VEG_CLASSES)
+    share = hit.reshape(109, 10, 109, 10).mean(axis=(1, 3))
+    cells = np.argwhere(share > 0.15)
     k = size // 100  # window side in 1 km cells
     towns = []
     for idx in rng.permutation(len(cells))[: n // 3]:
@@ -107,6 +112,7 @@ def main() -> None:
     ap.add_argument("--windows", type=int, default=30, help="windows per scene")
     ap.add_argument("--size", type=int, default=300, help="window side in 10 m pixels")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--focus", choices=("built", "veg"), default="built", help="what a third of the windows centre on")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     assert set(ASSET_FILE) - {"scl"} == set(BANDS), "band list out of step with land.py"
@@ -114,7 +120,7 @@ def main() -> None:
     rng = np.random.default_rng(args.seed)
     arrays, meta = {}, []
     for scene in args.scene:
-        for i, (r, c) in enumerate(pick_windows(scene, args.windows, args.size, rng)):
+        for i, (r, c) in enumerate(pick_windows(scene, args.windows, args.size, rng, args.focus)):
             w = read_window(scene, r, c, args.size)
             if (w["red"] == 0).mean() > 0.5:
                 continue
