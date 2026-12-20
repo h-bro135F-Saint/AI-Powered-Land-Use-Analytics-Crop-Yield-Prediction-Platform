@@ -55,9 +55,10 @@ class Location(BaseModel):
 
 
 class RecommendIn(Location):
-    soil_ph: float = Field(ge=3, le=11)
-    soil_ece: float = Field(ge=0, le=60, description="Soil salinity, ECe in dS/m")
-    soil_texture: Texture = "sandy_loam"
+    region: str | None = Field(default=None, max_length=40, description="Saudi administrative region; default: nearest to the point")
+    soil_ph: float | None = Field(default=None, ge=3, le=11, description="Leave empty to use the region's SoilGrids topsoil pH")
+    soil_ece: float | None = Field(default=None, ge=0, le=60, description="Soil salinity, ECe in dS/m; leave empty for the generic default")
+    soil_texture: Texture | None = Field(default=None, description="Leave empty to use the region's SoilGrids texture")
     season_temp_c: float | None = Field(default=None, ge=-10, le=50, description="Leave empty to use NASA POWER climate per crop season")
     water_available_m3_ha: float | None = Field(default=None, ge=0, le=100000)
     irrigation: Irrigation = "center_pivot"

@@ -18,6 +18,23 @@ The rule-based scorer combines published, citable relationships:
 | Temperature and pH | ECOCROP-style optimal/absolute ranges (configurable, least certain) |
 | Soil texture | Coarse fit table, deliberately mild |
 
+## Regional awareness (all 13 regions)
+A region (picked, or the nearest to the map point) supplies site defaults from
+`backend/app/services/region_profiles.py`, built by `build_region_profiles.py`:
+
+| Input | Source |
+|---|---|
+| Elevation (FAO-56 air pressure) | Copernicus GLO-30 DEM, median within ~4 km of the region's farming site |
+| Topsoil pH and texture | ISRIC SoilGrids 2.0, 0-30 cm depth-weighted, averaged over the site and 4 points ~6 km around it (SoilGrids masks towns) |
+| Climate, season temperature, water need | NASA POWER typical year at the exact map point, per request |
+| Salinity (ECe) | no open regional map: generic 4 dS/m default, the user's lab value wins |
+
+User-entered soil values always override the regional defaults. Each crop is
+scored at every planting month it allows and the best month is kept, so the
+highland spring, the Jazan summer and the central winter calendars all follow
+from one catalogue. Sorghum, grapes, olive and citrus were added for the south,
+the highlands and the northern olive belt.
+
 ## Path to a trained model
 1. Collect field records (soil test, water EC, crop, yield or farmer rating) from pilot farms.
 2. Store them in `data/training/crop_recommendation.csv`.

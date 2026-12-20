@@ -11,7 +11,7 @@ from app.database.session import get_db
 from app.models import Analysis, User
 from app.schemas import AnalysisOut, AnalysisSummary, LandIn, RecommendIn, WaterIn, YieldIn
 from app.ml.regions import REGIONS, region_list, resolve_region
-from app.services import land, weather, yield_service
+from app.services import land, region_profiles, weather, yield_service
 from app.services.crops import CROPS, get_crop
 from app.services.suitability import SOIL_TEST_ADVICE, SiteConditions, recommend
 from app.services.water import IRRIGATION_EFFICIENCY, crop_water_budget
@@ -32,17 +32,6 @@ def _typical_weather(lat: float, lon: float):
     return weather.typical_year(days), f"NASA POWER daily typical year {start.year}-{end.year}"
 
 
-def _next_planting(crop_key: str, today: date | None = None) -> date:
-    today = today or date.today()
-    m = sorted(get_crop(crop_key).planting_months)[0]
-    for year in (today.year, today.year + 1):
-        for month in sorted(get_crop(crop_key).planting_months):
-            d = date(year, month, 15 if month != 1 else 1)
-            if d >= today:
-                return d
-    return date(today.year + 1, m, 15)
-
-
 def _history(db: Session, user: User, kind: str):
     return db.scalars(
         select(Analysis).where(Analysis.user_id == user.id, Analysis.kind == kind).order_by(Analysis.created_at.desc()).limit(100)
@@ -55,6 +44,12 @@ def list_crops():
     return [c.as_dict() for c in CROPS.values()]
 
 
+@router.get("/crops/regions", tags=["crops"])
+def crop_regions():
+    """Default site conditions (elevation, topsoil) for each of the 13 regions."""
+    return {"regions": region_profiles.all_profiles()}
+
+
 @router.get("/crops/{key}", tags=["crops"])
 def crop_detail(key: str):
     try:
@@ -63,16 +58,35 @@ def crop_detail(key: str):
         raise HTTPException(404, str(e)) from e
 
 
-@router.post("/crops/recommend", tags=["crops"])
-def crop_recommend(body: RecommendIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def _planting_dates(crop_key: str, today: date | None = None) -> list[date]:
+    """The next date of each planting month the crop allows."""
+    today = today or date.today()
+    out = []
+    for month in sorted(get_crop(crop_key).planting_months):
+        d = date(today.year, month, 1 if month == 1 else 15)
+        out.append(d if d >= today else d.replace(year=today.year + 1))
+    return sorted(out)
+
+
+def recommend_for(body: RecommendIn) -> tuple[dict, str]:
+    """Run the recommender for one request; returns (output, region name)."""
     keys = body.crops or list(CROPS)
     unknown = [k for k in keys if k not in CROPS]
     if unknown:
         raise HTTPException(422, f"Unknown crops: {', '.join(unknown)}")
+    try:
+        region, region_how = resolve_region(body.region, body.latitude, body.longitude)
+    except KeyError as e:
+        raise HTTPException(422, str(e)) from e
+    prof = region_profiles.profile(region)
+    defaults = prof["defaults"]
+    from_region = [k for k in ("soil_ph", "soil_texture", "soil_ece") if getattr(body, k) is None]
+    soil_ph = body.soil_ph if body.soil_ph is not None else defaults["soil_ph"]
+    soil_ece = body.soil_ece if body.soil_ece is not None else defaults["soil_ece"]
+    soil_texture = body.soil_texture or defaults["soil_texture"]
+    elevation = prof["elevation_m"]
     eff = IRRIGATION_EFFICIENCY[body.irrigation]
 
-    water_needs: dict[str, float] = {}
-    season_temps: dict[str, float] = {}
     climate_source = "user input"
     try:
         typical, climate_source = _typical_weather(body.latitude, body.longitude)
@@ -80,39 +94,54 @@ def crop_recommend(body: RecommendIn, user: User = Depends(current_user), db: Se
         if body.season_temp_c is None:
             raise
         typical = None
-    if typical:
-        for k in keys:
-            crop = CROPS[k]
-            planting = _next_planting(k)
-            season = weather.season_from_typical_year(typical, planting, sum(crop.stage_days))
-            budget = crop_water_budget(crop, season, planting, body.latitude, settings.pilot_elevation_m, eff)
-            water_needs[k] = budget.gross_irrigation_m3_per_ha
-            season_temps[k] = sum((w.t_max + w.t_min) / 2 for w in season) / len(season)
 
     results = []
     for k in keys:
-        site = SiteConditions(
-            soil_ph=body.soil_ph,
-            soil_ece=body.soil_ece,
-            season_temp_c=body.season_temp_c if body.season_temp_c is not None else season_temps[k],
-            soil_texture=body.soil_texture,
-            water_available_m3_ha=body.water_available_m3_ha,
-        )
-        r = recommend(site, water_needs, [k])[0]
-        r["season_temp_c"] = round(site.season_temp_c, 1)
-        r["planting_date"] = _next_planting(k).isoformat()
-        results.append(r)
+        crop = CROPS[k]
+        best = None
+        for planting in _planting_dates(k):
+            water_need = None
+            temp = body.season_temp_c
+            if typical:
+                season = weather.season_from_typical_year(typical, planting, sum(crop.stage_days))
+                budget = crop_water_budget(crop, season, planting, body.latitude, elevation, eff)
+                water_need = budget.gross_irrigation_m3_per_ha
+                if temp is None:
+                    temp = sum((w.t_max + w.t_min) / 2 for w in season) / len(season)
+            site = SiteConditions(
+                soil_ph=soil_ph,
+                soil_ece=soil_ece,
+                season_temp_c=temp,
+                soil_texture=soil_texture,
+                water_available_m3_ha=body.water_available_m3_ha,
+            )
+            r = recommend(site, {k: water_need} if water_need else {}, [k])[0]
+            r["season_temp_c"] = round(temp, 1)
+            r["planting_date"] = planting.isoformat()
+            # Best score; on a tie the lower water need, then the earlier date.
+            if best is None or (r["score"], -(water_need or 0)) > (best["score"], -(best["water_need_m3_ha"] or 0)):
+                best = r
+        results.append(best)
     results.sort(key=lambda r: r["score"], reverse=True)
 
     out = {
         "results": results,
+        "region": {**prof, "chosen_by": region_how},
+        "site_used": {"soil_ph": soil_ph, "soil_ece": soil_ece, "soil_texture": soil_texture, "elevation_m": elevation, "from_region_defaults": from_region},
         "climate_source": climate_source,
         "irrigation_efficiency": eff,
         "advice": SOIL_TEST_ADVICE,
-        "method": "Rule-based suitability: FAO-56 water need, Maas-Hoffman salinity response, ECOCROP-style temperature and pH ranges.",
+        "method": "Rule-based suitability: FAO-56 water need, Maas-Hoffman salinity response, ECOCROP-style temperature and pH ranges. Each crop is scored at every planting month it allows and the best month is shown.",
     }
+    return out, region
+
+
+@router.post("/crops/recommend", tags=["crops"])
+def crop_recommend(body: RecommendIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    out, region = recommend_for(body)
+    results = out["results"]
     if body.save:
-        a = save_analysis(db, user, "recommendation", f"Crop recommendation ({results[0]['name_en']} first)", body, out, "rules-v1")
+        a = save_analysis(db, user, "recommendation", f"Crop recommendation, {region} ({results[0]['name_en']} first)", body, out, "rules-v2")
         out["analysis_id"] = a.id
     return out
 

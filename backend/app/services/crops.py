@@ -1,4 +1,4 @@
-"""Crop catalogue for the Al-Qassim pilot.
+"""Crop catalogue for Saudi Arabia (started as the Al-Qassim pilot).
 
 Every number here comes from a published reference, cited per field, and is
 meant to be reviewed by an agronomist before commercial use:
@@ -9,8 +9,12 @@ meant to be reviewed by an agronomist before commercial use:
   (1977) as tabulated in FAO-29 Rev.1 (Ayers & Westcot, 1985), Table 4.
 * Temperature and pH ranges: optimal ranges in the style of FAO ECOCROP,
   rounded. These are the least certain inputs and are configurable.
-* Planting windows: typical Central Saudi Arabia calendar (winter cereals and
-  vegetables sown Oct-Dec; summer sowing is rare because of heat).
+* Planting windows: the months a crop is sown somewhere in the Kingdom. The
+  recommender tries each month at the chosen site and keeps the best one, so
+  the central winter calendar, the cooler highland spring (Asir, Al-Baha,
+  Taif) and the Jazan summer season all come out of the same list.
+* Regional crops (sorghum, grapes, olive, citrus) cover the south-west
+  lowlands, the highlands and the olive belt of Al-Jouf and Tabuk.
 """
 from __future__ import annotations
 
@@ -84,7 +88,7 @@ CROPS: dict[str, CropProfile] = {
             ece_threshold=2.5, ece_slope=9.9,
             temp_opt=(20, 27), temp_abs=(10, 35),
             ph_opt=(5.5, 7.5), ph_abs=(4.5, 8.3),
-            planting_months=(9, 10, 1, 2),
+            planting_months=(9, 10, 1, 2, 3),
         ),
         CropProfile(
             key="potato",
@@ -96,7 +100,7 @@ CROPS: dict[str, CropProfile] = {
             ece_threshold=1.7, ece_slope=12.0,
             temp_opt=(15, 20), temp_abs=(7, 30),
             ph_opt=(5.0, 7.0), ph_abs=(4.5, 8.0),
-            planting_months=(1, 9, 10),
+            planting_months=(1, 2, 8, 9, 10),
             notes=["Very salt sensitive; needs good-quality irrigation water."],
         ),
         CropProfile(
@@ -137,6 +141,64 @@ CROPS: dict[str, CropProfile] = {
             planting_months=(1,),
             perennial=True,
             notes=["Perennial; the water budget covers one calendar year from January."],
+        ),
+        CropProfile(
+            key="sorghum",
+            name_en="Sorghum (grain)",
+            name_ar="الذرة الرفيعة",
+            category="cereal",
+            kc_ini=0.3, kc_mid=1.00, kc_end=0.55,
+            stage_days=(20, 35, 40, 30),
+            ece_threshold=6.8, ece_slope=16.0,
+            temp_opt=(24, 33), temp_abs=(12, 40),
+            ph_opt=(5.5, 7.5), ph_abs=(5.0, 8.5),
+            planting_months=(3, 4, 7, 8),
+            notes=["Traditional summer cereal of the Jazan and Tihama plains; heat and drought hardy."],
+        ),
+        CropProfile(
+            key="grape",
+            name_en="Grapes (table, 1 season)",
+            name_ar="العنب",
+            category="tree",
+            kc_ini=0.30, kc_mid=0.85, kc_end=0.45,
+            stage_days=(20, 40, 120, 60),
+            ece_threshold=1.5, ece_slope=9.6,
+            temp_opt=(18, 28), temp_abs=(10, 36),
+            ph_opt=(5.5, 7.5), ph_abs=(4.5, 8.5),
+            planting_months=(3,),
+            perennial=True,
+            notes=["Perennial; the season runs from budbreak in March. Grown in Taif, Al-Baha, Hail and Tabuk."],
+        ),
+        CropProfile(
+            key="olive",
+            name_en="Olive (1 season)",
+            name_ar="الزيتون",
+            category="tree",
+            kc_ini=0.65, kc_mid=0.70, kc_end=0.70,
+            stage_days=(30, 90, 60, 90),
+            ece_threshold=4.0, ece_slope=7.0,
+            temp_opt=(16, 27), temp_abs=(8, 36),
+            ph_opt=(6.5, 8.5), ph_abs=(5.5, 9.0),
+            planting_months=(3,),
+            perennial=True,
+            notes=[
+                "Perennial; Al-Jouf and Tabuk hold most Saudi olive orchards.",
+                "Salinity values are approximate: olive is rated moderately tolerant without a published Maas-Hoffman slope.",
+            ],
+        ),
+        CropProfile(
+            key="citrus",
+            name_en="Citrus (orange, 1 year)",
+            name_ar="الحمضيات",
+            category="tree",
+            kc_ini=0.70, kc_mid=0.65, kc_end=0.70,
+            stage_days=(60, 90, 120, 95),
+            ece_threshold=1.7, ece_slope=16.0,
+            temp_opt=(22, 30), temp_abs=(13, 38),
+            ph_opt=(6.0, 7.5), ph_abs=(5.0, 8.5),
+            planting_months=(1,),
+            perennial=True,
+            notes=["Perennial; salt sensitive. Kc for about 70% canopy without ground cover (FAO-56)."],
         ),
     ]
 }
