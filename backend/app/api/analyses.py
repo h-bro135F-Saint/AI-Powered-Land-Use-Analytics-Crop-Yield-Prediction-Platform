@@ -339,23 +339,3 @@ def delete_analysis(analysis_id: int, user: User = Depends(current_user), db: Se
     db.delete(a)
     db.commit()
 
-
-# TEMPORARY preview-only check of regional differences; removed before merge.
-@router.get("/_preview/crop-regions", include_in_schema=False)
-def _preview_crop_regions(regions: str = Query("")):
-    import os
-
-    if os.environ.get("VERCEL_ENV") != "preview":
-        raise HTTPException(404)
-    names = [r for r in regions.split(",") if r] or list(REGIONS)
-    out = {}
-    for name in names:
-        prof = region_profiles.profile(name)
-        body = RecommendIn(region=name, latitude=prof["site"]["latitude"], longitude=prof["site"]["longitude"], save=False)
-        try:
-            res, _ = recommend_for(body)
-        except HTTPException as e:
-            out[name] = {"error": e.detail}
-            continue
-        out[name] = [f"{r['crop']} {r['score']} {r['planting_date'][5:7]} {r['season_temp_c']}C {r['water_need_m3_ha']}" for r in res["results"]]
-    return out
