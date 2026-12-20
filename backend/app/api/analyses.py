@@ -267,7 +267,9 @@ def land_analyze(body: LandIn, user: User = Depends(current_user), db: Session =
     ar, zone, _, _ = REGIONS[region]
     out["region"] = {"name": region, "name_ar": ar, "zone": zone, "how": how}
     if body.save:
-        stored = {**out, "overlay": {"bounds": out["overlay"]["bounds"]}}  # keep the PNG out of the database
+        # Keep the small class-map PNG for the PDF report; drop it if unusually large.
+        png = out["overlay"]["png"]
+        stored = {**out, "overlay": {"bounds": out["overlay"]["bounds"], **({"png": png} if len(png) <= 200_000 else {})}}
         a = save_analysis(db, user, "land", f"Land analysis {region} {body.latitude:.3f}, {body.longitude:.3f}", body, stored, land.model_version())
         out["analysis_id"] = a.id
     return out
