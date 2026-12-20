@@ -1,6 +1,6 @@
 {
-  "version": "built-hgb-20261212",
-  "trained_at": "2026-12-12T20:58:20.031613+00:00",
+  "version": "built-hgb-20261220",
+  "trained_at": "2026-12-20T14:25:32.450612+00:00",
   "features": [
     "blue",
     "green",
@@ -19,18 +19,63 @@
     "ndbi_std5",
     "brightness_mean11"
   ],
-  "threshold": 0.7,
+  "threshold": 0.75,
   "sklearn_version": "1.10.0",
   "label_source": "ESA WorldCover 2021 v200 (50 built-up vs 60 bare / sparse vegetation)",
-  "train_scenes": [
-    "S2B_38RLP_20261014",
-    "S2B_38RLQ_20261014"
+  "regions": [
+    "Al-Baha",
+    "Al-Jouf",
+    "Asir",
+    "Eastern Province",
+    "Hail",
+    "Jazan",
+    "Madinah",
+    "Makkah",
+    "Najran",
+    "Northern Borders",
+    "Qassim",
+    "Riyadh",
+    "Tabuk"
   ],
-  "train_windows": 60,
-  "train_pixels": 359002,
+  "train_scenes": [
+    "S2A_37RFM_20261024",
+    "S2A_37RGL_20261024",
+    "S2A_38QME_20261018",
+    "S2A_38QPF_20261015",
+    "S2B_37QED_20261027",
+    "S2B_37QGC_20261123",
+    "S2B_37RBM_20261112",
+    "S2B_37REH_20261116",
+    "S2B_37RFP_20261030",
+    "S2B_37RFQ_20261109",
+    "S2B_38QKD_20261031",
+    "S2B_38QKF_20261123",
+    "S2B_38RLP_20261014",
+    "S2B_38RLQ_20261014",
+    "S2B_38RPN_20261120",
+    "S2B_39RUJ_20261018",
+    "S2B_39RVK_20261015",
+    "S2C_37QFD_20261022"
+  ],
+  "train_windows": 210,
+  "train_pixels": 430926,
   "test_scenes": [
-    "S2B_38RLP_20260616",
-    "S2B_38RLQ_20260616",
-    "S2B_38RMP_20261014"
+    "S2B_37QFD_20261126",
+    "S2B_37QGC_20261213",
+    "S2B_37RFM_20261206",
+    "S2B_37RFQ_20261209",
+    "S2B_37RGL_20261126",
+    "S2B_38QKD_20261001",
+    "S2B_38QKF_20261213",
+    "S2B_38QME_20261031",
+    "S2B_38QPF_20261028",
+    "S2B_39RUJ_20261117",
+    "S2B_39RVK_20261025",
+    "S2C_37QED_20261101",
+    "S2C_37RBM_20261207",
+    "S2C_37REH_20261121",
+    "S2C_37RFP_20261214",
+    "S2C_38RLQ_20261218",
+    "S2C_38RPN_20261205"
   ]
 }

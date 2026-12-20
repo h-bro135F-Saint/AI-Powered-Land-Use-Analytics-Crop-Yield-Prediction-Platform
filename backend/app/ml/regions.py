@@ -26,6 +26,34 @@ REGIONS: dict[str, tuple[str, str, float, float]] = {
 }
 
 
+# A representative farming or town area per region: where the map goes when a
+# region is chosen on the Land page. (label, lat, lon)
+REGION_SITES: dict[str, tuple[str, float, float]] = {
+    "Riyadh": ("Al-Kharj farms", 24.15, 47.30),
+    "Qassim": ("Buraydah", 26.33, 43.97),
+    "Eastern Province": ("Al-Ahsa oasis", 25.42, 49.62),
+    "Makkah": ("Taif", 21.27, 40.42),
+    "Madinah": ("Madinah palm groves", 24.47, 39.61),
+    "Tabuk": ("Tabuk", 28.38, 36.57),
+    "Hail": ("Hail", 27.52, 41.69),
+    "Al-Jouf": ("Sakaka", 29.97, 40.20),
+    "Northern Borders": ("Arar", 30.97, 41.02),
+    "Asir": ("Abha", 18.22, 42.51),
+    "Jazan": ("Sabya plain", 17.15, 42.63),
+    "Najran": ("Najran", 17.49, 44.13),
+    "Al-Baha": ("Al-Baha", 20.01, 41.47),
+}
+
+
+def region_list() -> list[dict]:
+    """All 13 regions with their zone and representative site, for pickers."""
+    out = []
+    for name, (ar, zone, _, _) in REGIONS.items():
+        label, lat, lon = REGION_SITES[name]
+        out.append({"name": name, "name_ar": ar, "zone": zone, "site": {"label": label, "latitude": lat, "longitude": lon}})
+    return out
+
+
 def nearest_region(lat: float, lon: float) -> str:
     def d(c):
         _, _, la, lo = REGIONS[c]

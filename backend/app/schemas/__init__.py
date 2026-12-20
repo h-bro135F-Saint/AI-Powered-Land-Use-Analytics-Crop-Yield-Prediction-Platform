@@ -91,6 +91,7 @@ class LandIn(Location):
     end: date | None = None
     half_size_m: float = Field(1000, ge=100, le=5000)
     max_cloud: float = Field(20, ge=0, le=100)
+    region: str | None = Field(None, description="Saudi region name (English or Arabic). Empty: nearest to the point.")
     save: bool = True
 
 

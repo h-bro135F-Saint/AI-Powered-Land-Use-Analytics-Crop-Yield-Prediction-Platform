@@ -53,7 +53,7 @@ export default function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3">
           <button className="md:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></button>
-          <div className="hidden text-sm text-gray-500 sm:block">Pilot region: <span className="font-medium text-gray-800">Al-Qassim</span></div>
+          <div className="hidden text-sm text-gray-500 sm:block">Coverage: <span className="font-medium text-gray-800">all 13 Saudi regions</span></div>
           <div className="flex items-center gap-3 text-sm">
             <button className="rounded-md border border-gray-300 px-2 py-1" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>
               {lang === 'en' ? 'العربية' : 'English'}

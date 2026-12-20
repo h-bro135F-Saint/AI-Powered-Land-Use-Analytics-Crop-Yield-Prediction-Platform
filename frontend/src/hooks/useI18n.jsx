@@ -9,7 +9,7 @@ const STRINGS = {
     run: 'Run analysis', running: 'Working…', save: 'Save', latitude: 'Latitude', longitude: 'Longitude',
     pickOnMap: 'Click the map to pick a location', disclaimer: 'Estimates are decision support with uncertainty, not a certified assessment.',
     heroTitle: 'Agricultural intelligence for Saudi land',
-    heroText: 'Check land suitability, rank crops, estimate yield and plan irrigation water with open satellite, weather and agricultural data. Piloting in Al-Qassim.',
+    heroText: 'Check land suitability, rank crops, estimate yield and plan irrigation water with open satellite, weather and agricultural data. Covers all 13 Saudi regions.',
     getStarted: 'Get started', language: 'Language',
   },
   ar: {
@@ -20,7 +20,7 @@ const STRINGS = {
     run: 'تشغيل التحليل', running: 'جارٍ العمل…', save: 'حفظ', latitude: 'خط العرض', longitude: 'خط الطول',
     pickOnMap: 'انقر على الخريطة لاختيار الموقع', disclaimer: 'التقديرات أداة مساعدة للقرار وتحمل قدراً من عدم اليقين، وليست تقييماً معتمداً.',
     heroTitle: 'ذكاء زراعي للأراضي السعودية',
-    heroText: 'قيّم ملاءمة الأرض، ورتّب المحاصيل، وقدّر الإنتاج، وخطط لمياه الري باستخدام بيانات الأقمار الصناعية والطقس والإحصاءات الزراعية المفتوحة. التجربة الأولى في منطقة القصيم.',
+    heroText: 'قيّم ملاءمة الأرض، ورتّب المحاصيل، وقدّر الإنتاج، وخطط لمياه الري باستخدام بيانات الأقمار الصناعية والطقس والإحصاءات الزراعية المفتوحة. يغطي مناطق المملكة الثلاث عشرة.',
     getStarted: 'ابدأ الآن', language: 'اللغة',
   },
 }

@@ -10,6 +10,7 @@ from app.core.config import settings
 from app.database.session import get_db
 from app.models import Analysis, User
 from app.schemas import AnalysisOut, AnalysisSummary, LandIn, RecommendIn, WaterIn, YieldIn
+from app.ml.regions import REGIONS, region_list, resolve_region
 from app.services import land, weather, yield_service
 from app.services.crops import CROPS, get_crop
 from app.services.suitability import SOIL_TEST_ADVICE, SiteConditions, recommend
@@ -200,6 +201,12 @@ def yield_get(analysis_id: int, user: User = Depends(current_user), db: Session 
 
 
 # ---- land ------------------------------------------------------------------
+@router.get("/land/regions", tags=["land"])
+def land_regions():
+    """The 13 Saudi regions with a representative site to centre the map on."""
+    return {"regions": region_list()}
+
+
 @router.post("/land/analyze", tags=["land"])
 def land_analyze(body: LandIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     end = body.end or date.today()
@@ -207,12 +214,18 @@ def land_analyze(body: LandIn, user: User = Depends(current_user), db: Session =
     if start >= end:
         raise HTTPException(422, "start must be before end")
     try:
+        region, how = resolve_region(body.region, body.latitude, body.longitude)
+    except KeyError as e:
+        raise HTTPException(422, str(e.args[0])) from e
+    try:
         out = land.analyse_point(body.latitude, body.longitude, start, end, body.half_size_m, body.max_cloud)
     except land.LandUnavailable as e:
         raise HTTPException(503, str(e)) from e
+    ar, zone, _, _ = REGIONS[region]
+    out["region"] = {"name": region, "name_ar": ar, "zone": zone, "how": how}
     if body.save:
         stored = {**out, "overlay": {"bounds": out["overlay"]["bounds"]}}  # keep the PNG out of the database
-        a = save_analysis(db, user, "land", f"Land analysis {body.latitude:.3f}, {body.longitude:.3f}", body, stored, "s2-rules-v1")
+        a = save_analysis(db, user, "land", f"Land analysis {region} {body.latitude:.3f}, {body.longitude:.3f}", body, stored, land.model_version())
         out["analysis_id"] = a.id
     return out
 
