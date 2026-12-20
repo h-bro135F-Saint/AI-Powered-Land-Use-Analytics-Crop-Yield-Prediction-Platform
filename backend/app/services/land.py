@@ -45,9 +45,16 @@ BANDS = ("blue", "green", "red", "nir", "swir16", "swir22")
 BUILT_MODEL_FILE = "built_up_model.joblib"
 
 
-def reflectance(dn: np.ndarray, scene_date: str) -> np.ndarray:
-    """L2A digital numbers -> surface reflectance. Baseline 04.00+ adds a -1000 offset."""
-    offset = -1000 if scene_date >= "2022-01-25" else 0
+def reflectance(dn: np.ndarray, scene_date: str, offset_applied: bool = True) -> np.ndarray:
+    """L2A digital numbers -> surface reflectance.
+
+    ESA processing baseline 04.00+ (from 2022-01-25) stores reflectance * 10000
+    + 1000. Earth Search's COGs already have that offset removed (item property
+    `earthsearch:boa_offset_applied`), so subtracting it again pushed every
+    band down by 0.1: the sea came out as negative reflectance and was missed
+    as water, and dark ground read as vegetation.
+    """
+    offset = -1000 if not offset_applied and scene_date >= "2022-01-25" else 0
     return (dn + offset) / 10000
 
 
@@ -73,6 +80,11 @@ def built_up_model():
     except Exception:  # e.g. a scikit-learn version that cannot read the pickle
         log.exception("Built-up model failed to load; falling back to the NDBI rule")
         return None
+
+
+def model_version() -> str:
+    loaded = built_up_model()
+    return loaded[1]["version"] if loaded else "s2-rules-v1"
 
 
 def refine_built_up(cls: np.ndarray, feats: np.ndarray, model, threshold: float) -> np.ndarray:
@@ -187,6 +199,7 @@ class Scene:
     datetime: str
     cloud_cover: float
     hrefs: dict[str, str]
+    offset_applied: bool = True
 
 
 def find_scene(lat: float, lon: float, start: date, end: date, max_cloud: float = 20) -> Scene:
@@ -209,7 +222,8 @@ def find_scene(lat: float, lon: float, start: date, end: date, max_cloud: float 
         raise LandUnavailable("No Sentinel-2 scene under the cloud limit in that date window.")
     best = min(items, key=lambda it: it.properties.get("eo:cloud_cover", 100))
     hrefs = {k: best.assets[k].href for k in (*BANDS, "scl") if k in best.assets}
-    return Scene(best.id, best.properties.get("datetime", ""), best.properties.get("eo:cloud_cover", math.nan), hrefs)
+    return Scene(best.id, best.properties.get("datetime", ""), best.properties.get("eo:cloud_cover", math.nan), hrefs,
+                 bool(best.properties.get("earthsearch:boa_offset_applied", True)))
 
 
 # GDAL settings for reading small windows of remote COGs quickly: no directory
@@ -268,7 +282,7 @@ def analyse_point(lat: float, lon: float, start: date, end: date, half_size_m: f
     scl = got["scl"][0] if "scl" in got else None
     t_read = time.monotonic() - t0 - t_search
 
-    refl = {k: reflectance(got[k][0], scene.datetime) for k in BANDS if k in got}
+    refl = {k: reflectance(got[k][0], scene.datetime, scene.offset_applied) for k in BANDS if k in got}
     valid = valid_mask(got["red"][0], scl)
     idx = indices(refl["red"], refl["nir"], refl["green"], refl["swir16"])
     cls = classify(idx["ndvi"], idx["ndwi"], idx["ndbi"], valid)

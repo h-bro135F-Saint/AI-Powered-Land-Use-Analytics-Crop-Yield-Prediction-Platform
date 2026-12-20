@@ -2,10 +2,13 @@ import { useState } from 'react'
 import { ImageOverlay, Rectangle } from 'react-leaflet'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import LocationFields from '../components/LocationFields'
-import { Button, Card, Field, Input, Notice, Stat, fmt } from '../components/ui'
+import { Button, Card, Field, Input, Notice, Select, Stat, fmt } from '../components/ui'
+import { useApi } from '../hooks/useApi'
 import { useI18n } from '../hooks/useI18n'
 import { QASSIM } from '../maps/BaseMap'
 import { api, download, errorMessage } from '../services/api'
+
+const ZONES = { central: 'Centre', east: 'East', west: 'West', north: 'North', south: 'South' }
 
 export const CLASS_COLOURS = { water: '#2563eb', dense_vegetation: '#15803d', sparse_vegetation: '#84cc16', built_up: '#78716c', bare: '#d9b478' }
 
@@ -14,11 +17,26 @@ export default function Land() {
   const today = new Date().toISOString().slice(0, 10)
   const before = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10)
   const [loc, setLoc] = useState(QASSIM)
+  const regions = useApi('/api/land/regions')
+  const [region, setRegion] = useState('')
+  const [focus, setFocus] = useState(null)
   const [f, setF] = useState({ start: before, end: today, max_cloud: 20 })
   const [res, setRes] = useState(null)
   const [err, setErr] = useState(null)
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+
+  const list = regions.data?.regions || []
+  const regionOptions = [{ value: '', label: 'Choose a region…' }, ...list.map((r) => ({ value: r.name, label: `${r.name} · ${r.name_ar} (${ZONES[r.zone] || r.zone})` }))]
+  const pickRegion = (e) => {
+    const name = e.target.value
+    setRegion(name)
+    const r = list.find((x) => x.name === name)
+    if (r) {
+      const p = [r.site.latitude, r.site.longitude]
+      setLoc(p); setRes(null); setFocus({ center: p, zoom: 11 })
+    }
+  }
 
   const run = async (e) => {
     e.preventDefault()
@@ -34,7 +52,10 @@ export default function Land() {
       <div className="grid gap-6 lg:grid-cols-5">
         <Card title="Location and imagery window" className="lg:col-span-3">
           <form onSubmit={run} className="space-y-4">
-            <LocationFields value={loc} onChange={setLoc} height={420}>
+            <Field label="Region" hint="All 13 regions: centre, east, west, north and south. Choosing one moves the map to a farming area there; click the map to pick the exact point.">
+              <Select value={region} onChange={pickRegion} options={regionOptions} />
+            </Field>
+            <LocationFields value={loc} onChange={setLoc} height={420} focus={focus}>
               {res && <ImageOverlay url={res.overlay.png} bounds={res.overlay.bounds} opacity={0.75} />}
               {res && <Rectangle bounds={res.overlay.bounds} pathOptions={{ color: '#fff', weight: 1, fill: false }} />}
             </LocationFields>
@@ -55,7 +76,7 @@ export default function Land() {
                 <Stat label="Mean NDVI" value={res.ndvi.mean} hint={`90th percentile ${res.ndvi.p90}`} />
                 <Stat label="Vegetation cover" value={`${fmt(res.vegetation_cover * 100, 1)}%`} hint={`${fmt(res.valid_pixel_share * 100)}% clear pixels`} />
               </div>
-              <Card title="Land cover in the window" subtitle={`${res.scene.id} · ${res.scene.datetime.slice(0, 10)} · ${fmt(res.scene.cloud_cover, 1)}% cloud`} actions={
+              <Card title={res.region ? `Land cover · ${res.region.name} (${res.region.name_ar})` : 'Land cover in the window'} subtitle={`${res.scene.id} · ${res.scene.datetime.slice(0, 10)} · ${fmt(res.scene.cloud_cover, 1)}% cloud`} actions={
                 res.analysis_id && <Button variant="secondary" onClick={() => download(`/api/reports/${res.analysis_id}/pdf`, `land-${res.analysis_id}.pdf`)}>PDF</Button>
               }>
                 <div className="h-48">

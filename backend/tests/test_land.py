@@ -47,7 +47,7 @@ def test_analyse_point_reads_bands_in_parallel(monkeypatch):
 
     scene = land.Scene("S2X_TEST", "2026-10-14T07:52:30Z", 0.1, {k: k for k in (*BANDS, "scl")})
     monkeypatch.setattr(land, "find_scene", lambda *a, **k: scene)
-    # 0.30 nir, 0.10 red -> dense vegetation everywhere (DN = refl * 10000 + 1000)
+    # NDVI 0.33 -> vegetation everywhere (Earth Search DN = reflectance * 10000)
     dn = {"blue": 1600, "red": 2000, "nir": 4000, "green": 1800, "swir16": 2500, "swir22": 2200, "scl": 4}
     seen = []
 
@@ -95,7 +95,7 @@ def test_built_up_model_fixes_bright_desert(repo_built_model):
     assert repo_built_model is not None
     # Real 640 m Sentinel-2 patches (16 June 2026) that the model never saw in training.
     # Open desert south-west of Buraydah: WorldCover says 100% bare.
-    assert _built_share("desert", refine=False) > 0.8  # the old NDBI rule calls it built-up
+    assert _built_share("desert", refine=False) > 0.5  # the old NDBI rule calls it built-up
     assert _built_share("desert", refine=True) < 0.05
     # Town centre (WorldCover >99% built-up): the model must still find it.
     assert _built_share("town", refine=True) > 0.7
@@ -108,3 +108,18 @@ def test_health_reports_built_up_model(repo_built_model):
 
     body = TestClient(app).get("/api/health?models=true").json()
     assert body["land_built_up_model"].startswith("built-hgb-")
+
+
+def test_earth_search_offset_already_applied():
+    dn = np.array([326.0, 180.0])  # open sea, green and NIR, scene S2B_38QKD_20261001
+    assert np.allclose(reflectance(dn, "2026-10-01"), [0.0326, 0.018])
+    # Data that still carries the baseline 04.00 offset
+    assert np.allclose(reflectance(np.array([1326.0]), "2026-10-01", offset_applied=False), [0.0326])
+    assert np.allclose(reflectance(np.array([326.0]), "2021-10-01", offset_applied=False), [0.0326])
+
+
+def test_sea_is_water():
+    # Red Sea off Jazan: low green, lower NIR. The double offset made these negative.
+    g, n, r, s = (reflectance(np.array([[v]]), "2026-10-01") for v in (326.0, 180.0, 232.0, 120.0))
+    idx = indices(r, n, g, s)
+    assert classify(idx["ndvi"], idx["ndwi"], idx["ndbi"])[0, 0] == 0

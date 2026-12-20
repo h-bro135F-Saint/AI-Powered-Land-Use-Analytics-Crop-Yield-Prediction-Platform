@@ -1,5 +1,6 @@
 import 'leaflet/dist/leaflet.css'
-import { CircleMarker, LayersControl, MapContainer, TileLayer, useMapEvents } from 'react-leaflet'
+import { useEffect } from 'react'
+import { CircleMarker, LayersControl, MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 
 export const QASSIM = [26.33, 43.97]
 
@@ -8,7 +9,17 @@ function ClickHandler({ onPick }) {
   return null
 }
 
-export default function BaseMap({ center = QASSIM, zoom = 9, height = 380, onPick, picked, children }) {
+// Moves the map when `focus` changes (e.g. a region is chosen). MapContainer
+// ignores later changes to its center prop, so clicks alone never pan the map.
+function Focus({ focus }) {
+  const map = useMap()
+  useEffect(() => {
+    if (focus) map.flyTo(focus.center, focus.zoom ?? map.getZoom(), { duration: 0.8 })
+  }, [focus, map])
+  return null
+}
+
+export default function BaseMap({ center = QASSIM, zoom = 9, height = 380, onPick, picked, focus, children }) {
   return (
     <MapContainer center={center} zoom={zoom} style={{ height }} className="z-0 w-full rounded-lg">
       <LayersControl position="topright">
@@ -24,6 +35,7 @@ export default function BaseMap({ center = QASSIM, zoom = 9, height = 380, onPic
         </LayersControl.BaseLayer>
       </LayersControl>
       {onPick && <ClickHandler onPick={onPick} />}
+      <Focus focus={focus} />
       {picked && <CircleMarker center={picked} radius={8} pathOptions={{ color: '#fff', weight: 2, fillColor: '#dc2626', fillOpacity: 1 }} />}
       {children}
     </MapContainer>

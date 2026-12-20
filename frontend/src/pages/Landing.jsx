@@ -32,7 +32,7 @@ export default function Landing() {
       <section className="bg-gradient-to-b from-forest-50 to-white">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 md:grid-cols-2">
           <div>
-            <p className="mb-3 text-sm font-medium uppercase tracking-wide text-forest-700">Saudi Arabia · Al-Qassim pilot</p>
+            <p className="mb-3 text-sm font-medium uppercase tracking-wide text-forest-700">Saudi Arabia · all 13 regions</p>
             <h1 className="text-4xl font-bold leading-tight text-forest-900 md:text-5xl">{t('heroTitle')}</h1>
             <p className="mt-4 text-lg text-gray-600">{t('heroText')}</p>
             <div className="mt-8 flex gap-3">

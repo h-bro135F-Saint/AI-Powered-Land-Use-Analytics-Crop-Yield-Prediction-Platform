@@ -39,22 +39,32 @@ Tomato and potato regional figures did not, so those stay national. Data:
 `machine-learning/yield_prediction/EVALUATION.md`.
 
 ## Land analysis
+Works anywhere in Saudi Arabia; the Land page has a picker for all 13 regions
+and the API reports the region of the point (nearest region centre, or the one
+passed as `region`).
+
 NDVI ≥ 0.40 dense vegetation; 0.20-0.40 sparse vegetation; NDWI > 0.20 water.
 SCL mask removes cloud, shadow and no-data pixels. The remaining pixels are
 split into built-up and bare soil/desert by a gradient boosted classifier
 (`saved_models/built_up_model.joblib`) on six Sentinel-2 bands, NDVI, NDWI,
 NDBI, a SWIR ratio, brightness and local texture (5 and 11 pixel windows).
-It was trained on ESA WorldCover 2021 labels (50 built-up vs 60 bare) in 60
-windows of two October 2026 scenes and checked on 70 unseen windows from June
-2026 scenes and another tile (38RMP). Details:
+It is trained on ESA WorldCover 2021 labels (50 built-up vs 60 bare) in 210
+windows from 18 Sentinel-2 scenes covering all 13 regions, including coast,
+escarpment mountains and sand seas, and checked on 150 windows from other dates
+and with leave-one-region-out cross-validation. Details:
 `machine-learning/land_classification/EVALUATION.md`.
 
-Why: the old rule (NDBI > 0.10 with NDVI < 0.20 = built-up) fires on bright
-desert soil, whose SWIR is well above NIR. On the unseen test windows it agreed
-with WorldCover's built-up class with F1 0.14 and labelled 95% of open land
-built-up; the model scores F1 0.75 with 0.2% false built-up in open land. In a
-10 km window south of Buraydah (24 Oct 2026 scene) built-up fell from 66.8% to
-15.2% (WorldCover: 11.2%).
+Reflectance: Earth Search COGs already have the processing baseline 04.00
+offset removed (`earthsearch:boa_offset_applied`). Until December 2026 the
+service subtracted it a second time, which turned open sea into negative
+reflectance (missed as water on every coast) and made dark rock and shade read
+as vegetation in the mountains and lava fields. Fixed in the same change that
+added all regions.
+
+Why a model for built-up: the NDBI rule (NDBI > 0.10 with NDVI < 0.20) fires
+on bright desert soil. On the 150 test windows it agrees with WorldCover's
+built-up class with F1 0.14 and labels 66% of open land built-up; the model
+scores F1 0.72 with 0.8% false built-up in open land.
 
 If the model file is missing or cannot be loaded, the service falls back to
 the NDBI rule and says so in the `method` field.

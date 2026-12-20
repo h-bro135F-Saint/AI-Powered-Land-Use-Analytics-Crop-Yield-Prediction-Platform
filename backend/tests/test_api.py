@@ -62,3 +62,21 @@ def test_validation(client):
     assert client.post("/api/crops/recommend", headers=h, json={"soil_ph": 20, "soil_ece": 1}).status_code == 422
     assert client.post("/api/water/estimate", headers=h, json={"crop": "rice", "planting_date": "2030-01-01"}).status_code == 422
     assert client.get("/api/weather/forecast").status_code == 501
+
+
+def test_land_regions_and_region_in_result(client, monkeypatch):
+    from app.services import land
+
+    regions = client.get("/api/land/regions").json()["regions"]
+    assert len(regions) == 13
+    assert {r["zone"] for r in regions} == {"central", "east", "west", "north", "south"}
+    assert all(16 < r["site"]["latitude"] < 33 and 34 < r["site"]["longitude"] < 56 for r in regions)
+
+    fake = {"overlay": {"png": "x", "bounds": [[0, 0], [1, 1]]}, "classes": []}
+    monkeypatch.setattr(land, "analyse_point", lambda *a, **k: dict(fake))
+    h = auth_headers(client, "land@example.com")
+    out = client.post("/api/land/analyze", headers=h, json={"latitude": 18.22, "longitude": 42.51}).json()
+    assert out["region"]["name"] == "Asir" and out["region"]["zone"] == "south"
+    out = client.post("/api/land/analyze", headers=h, json={"latitude": 18.22, "longitude": 42.51, "region": "جازان"}).json()
+    assert out["region"]["name"] == "Jazan" and out["region"]["how"] == "chosen"
+    assert client.post("/api/land/analyze", headers=h, json={"region": "Atlantis"}).status_code == 422
