@@ -33,7 +33,11 @@ def fake_days(start: date, end: date) -> list[DailyWeather]:
 def offline_weather(monkeypatch):
     from app.services import weather
 
+    from app.services import elevation
+
     monkeypatch.setattr(weather, "history", lambda lat, lon, s, e: fake_days(s, e))
+    monkeypatch.setattr(weather, "grid_elevation", lambda lat, lon, s, e: 600.0)
+    monkeypatch.setattr(elevation, "point_elevation", lambda lat, lon: None)
     return weather
 
 

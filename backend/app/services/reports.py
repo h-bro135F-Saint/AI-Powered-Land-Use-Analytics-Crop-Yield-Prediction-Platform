@@ -32,7 +32,16 @@ KIND_TITLES = {
 def _summary_rows(a: Analysis) -> list[tuple[str, str]]:
     o = a.outputs
     if a.kind == "recommendation":
-        return [(f"{r['name_en']}", f"{r['score']} / 100 · {r['class']}") for r in o.get("results", [])]
+        rows = []
+        if o.get("region"):
+            rows.append(("Region", f"{o['region']['name']} ({o['region']['zone']})"))
+        if o.get("site_used"):
+            s = o["site_used"]
+            rows.append(("Soil used", f"pH {s['soil_ph']} · ECe {s['soil_ece']} dS/m · {s['soil_texture'].replace('_', ' ')} · {s['elevation_m']} m"))
+        return rows + [
+            (f"{r['name_en']}", f"{r['score']} / 100 · {r['class']} · plant {r.get('planting_date', '')}")
+            for r in o.get("results", [])
+        ]
     if a.kind == "yield":
         return [
             ("Crop", o["name_en"]),

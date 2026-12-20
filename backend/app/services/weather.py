@@ -82,6 +82,23 @@ def history(lat: float, lon: float, start: date, end: date) -> list[DailyWeather
     return parse_daily(fetch_daily(lat, lon, start, end))
 
 
+def grid_elevation(lat: float, lon: float, start: date, end: date) -> float | None:
+    """Mean elevation (m) of the NASA POWER cell, from the cached daily answer."""
+    try:
+        return float(fetch_daily(lat, lon, start, end)["geometry"]["coordinates"][2])
+    except (WeatherUnavailable, KeyError, IndexError, TypeError, ValueError):
+        return None
+
+
+def shift_temperature(typical: dict, delta_c: float) -> dict:
+    """Typical year with t_max and t_min shifted by delta_c (lapse-rate correction)."""
+    if not delta_c:
+        return typical
+    from dataclasses import replace
+
+    return {k: replace(w, t_max=w.t_max + delta_c, t_min=w.t_min + delta_c) for k, w in typical.items()}
+
+
 def climate_years(today: date | None = None, n_years: int = 10) -> tuple[date, date]:
     """The last `n_years` complete calendar years."""
     today = today or date.today()

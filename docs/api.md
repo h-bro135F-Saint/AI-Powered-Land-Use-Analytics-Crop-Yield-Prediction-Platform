@@ -9,7 +9,8 @@ Interactive docs: `/docs` (Swagger) and `/redoc`. All analysis endpoints need
 | GET | /api/auth/me | current user |
 | GET/POST/DELETE | /api/farms | farms |
 | GET | /api/crops, /api/crops/{key} | crop catalogue with Kc, salinity and ranges |
-| POST | /api/crops/recommend | ranked crop suitability |
+| GET | /api/crops/regions | per-region defaults: elevation, SoilGrids topsoil, sources |
+| POST | /api/crops/recommend | ranked crop suitability; optional `region`, soil fields default to the region's |
 | POST | /api/water/estimate | FAO-56 water budget for a crop and planting date |
 | GET | /api/yield/model | whether the yield model is trained, and its metrics |
 | POST | /api/yield/predict | yield, interval and production |

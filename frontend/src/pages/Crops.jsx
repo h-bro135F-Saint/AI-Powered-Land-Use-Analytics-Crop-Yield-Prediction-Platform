@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import LocationFields from '../components/LocationFields'
 import { Badge, Button, Card, Field, Input, Notice, Select, classTone, fmt } from '../components/ui'
+import { useApi } from '../hooks/useApi'
 import { useI18n } from '../hooks/useI18n'
 import { api, download, errorMessage } from '../services/api'
 import { QASSIM } from '../maps/BaseMap'
@@ -13,11 +14,17 @@ export const IRRIGATION = [
   ['center_pivot', 'Centre pivot'], ['drip', 'Drip'], ['sprinkler', 'Sprinkler'], ['surface', 'Surface / flood'],
 ].map(([value, label]) => ({ value, label }))
 
+const ZONES = { central: 'Centre', east: 'East', west: 'West', north: 'North', south: 'South' }
+const TEXTURE_LABEL = Object.fromEntries(TEXTURES.map((x) => [x.value, x.label.toLowerCase()]))
+
 const FACTOR_LABEL = { salinity: 'Salinity', temperature: 'Temperature', ph: 'pH', water: 'Water', texture: 'Texture' }
 
 export default function Crops() {
   const { t } = useI18n()
   const [loc, setLoc] = useState(QASSIM)
+  const regions = useApi('/api/crops/regions')
+  const [region, setRegion] = useState('')
+  const [focus, setFocus] = useState(null)
   const [f, setF] = useState({ soil_ph: 7.8, soil_ece: 4, soil_texture: 'sandy_loam', irrigation: 'center_pivot', water_available_m3_ha: '', season_temp_c: '', nitrogen: '', phosphorus: '', potassium: '' })
   const [res, setRes] = useState(null)
   const [err, setErr] = useState(null)
@@ -25,11 +32,25 @@ export default function Crops() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const num = (v) => (v === '' ? null : Number(v))
 
+  const list = regions.data?.regions || []
+  const regionOptions = [{ value: '', label: 'Nearest to the map point' }, ...list.map((r) => ({ value: r.name, label: `${r.name} · ${r.name_ar} (${ZONES[r.zone] || r.zone})` }))]
+  const picked = list.find((x) => x.name === region)
+  const pickRegion = (e) => {
+    const name = e.target.value
+    setRegion(name)
+    const r = list.find((x) => x.name === name)
+    if (r) {
+      const p = [r.site.latitude, r.site.longitude]
+      setLoc(p); setRes(null); setFocus({ center: p, zoom: 10 })
+      setF({ ...f, soil_ph: r.defaults.soil_ph, soil_ece: r.defaults.soil_ece, soil_texture: r.defaults.soil_texture })
+    }
+  }
+
   const run = async (e) => {
     e.preventDefault()
     setBusy(true); setErr(null)
     try {
-      const body = { latitude: loc[0], longitude: loc[1], soil_ph: num(f.soil_ph), soil_ece: num(f.soil_ece), soil_texture: f.soil_texture, irrigation: f.irrigation,
+      const body = { latitude: loc[0], longitude: loc[1], region: region || null, soil_ph: num(f.soil_ph), soil_ece: num(f.soil_ece), soil_texture: f.soil_texture, irrigation: f.irrigation,
         water_available_m3_ha: num(f.water_available_m3_ha), season_temp_c: num(f.season_temp_c), nitrogen: num(f.nitrogen), phosphorus: num(f.phosphorus), potassium: num(f.potassium) }
       setRes((await api.post('/api/crops/recommend', body)).data)
     } catch (e2) { setErr(errorMessage(e2)) } finally { setBusy(false) }
@@ -41,7 +62,16 @@ export default function Crops() {
       <div className="grid gap-6 lg:grid-cols-5">
         <Card title="Site and soil" className="lg:col-span-2">
           <form onSubmit={run} className="space-y-4">
-            <LocationFields value={loc} onChange={setLoc} height={200} />
+            <Field label="Region" hint="All 13 regions. Choosing one moves the map to a farming area there and fills in its typical topsoil; replace them with your lab results.">
+              <Select value={region} onChange={pickRegion} options={regionOptions} />
+            </Field>
+            {picked && (
+              <p className="text-xs text-gray-500">
+                {picked.site.label}: {fmt(picked.elevation_m)} m elevation
+                {picked.soil ? ` · topsoil pH ${picked.soil.ph}, sand ${picked.soil.sand}% / silt ${picked.soil.silt}% / clay ${picked.soil.clay}% (SoilGrids)` : ' · no regional soil data, generic defaults'}. Salinity has no regional map: use your lab ECe.
+              </p>
+            )}
+            <LocationFields value={loc} onChange={setLoc} height={200} focus={focus} />
             <div className="grid grid-cols-2 gap-3">
               <Field label="Soil pH"><Input type="number" step="0.1" required value={f.soil_ph} onChange={set('soil_ph')} /></Field>
               <Field label="Soil salinity ECe (dS/m)"><Input type="number" step="0.1" required value={f.soil_ece} onChange={set('soil_ece')} /></Field>
@@ -58,13 +88,13 @@ export default function Crops() {
         </Card>
         <div className="space-y-4 lg:col-span-3">
           {err && <Notice kind="error">{err}</Notice>}
-          {!res && !err && <Notice>Enter your soil test values and pick the field on the map. Salinity and pH matter most.</Notice>}
+          {!res && !err && <Notice>Pick a region or click your field on the map, then enter your soil test values. Salinity and pH matter most. Each crop is scored at every month it can be planted, and the best month is shown.</Notice>}
           {res && (
             <>
-              <Card title="Suitability by crop" subtitle={`Climate: ${res.climate_source}`} actions={
+              <Card title={`Suitability by crop${res.region ? ` · ${res.region.name}` : ''}`} subtitle={`Climate: ${res.climate_source}${res.site_used ? ` · soil pH ${res.site_used.soil_ph}, ECe ${res.site_used.soil_ece} dS/m, ${TEXTURE_LABEL[res.site_used.soil_texture] || res.site_used.soil_texture} · ${fmt(res.site_used.elevation_m)} m` : ''}`} actions={
                 res.analysis_id && <Button variant="secondary" onClick={() => download(`/api/reports/${res.analysis_id}/pdf`, `crop-recommendation-${res.analysis_id}.pdf`)}>PDF</Button>
               }>
-                <div className="h-56">
+                <div className="h-80">
                   <ResponsiveContainer>
                     <BarChart data={res.results} layout="vertical" margin={{ left: 40 }}>
                       <CartesianGrid strokeDasharray="3 3" horizontal={false} />
