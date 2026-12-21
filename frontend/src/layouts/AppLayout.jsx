@@ -1,6 +1,7 @@
-import { BarChart3, BookOpen, Inbox, Droplets, FileText, LayoutDashboard, Leaf, LogOut, Map, Menu, Satellite, Settings, Sprout, X } from 'lucide-react'
-import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import Logo from '../components/Logo'
+import { BarChart3, BookOpen, Inbox, Droplets, FileText, LayoutDashboard, LogOut, Map, Menu, Satellite, Settings, Sprout, X } from 'lucide-react'
+import { Suspense, useState } from 'react'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useI18n } from '../hooks/useI18n'
 
@@ -45,9 +46,7 @@ export default function AppLayout() {
       {open && <div className="fixed inset-0 z-10 bg-black/40 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />}
       <aside className={`fixed inset-y-0 start-0 z-20 overflow-y-auto w-64 shrink-0 bg-forest-900 p-4 transition-transform md:static ${open ? '' : 'max-md:ltr:-translate-x-full max-md:rtl:translate-x-full'}`}>
         <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-lg font-semibold text-white">
-            <Leaf className="text-forest-200" /> {t('brand')}
-          </div>
+          <Link to="/app"><Logo tone="light" /></Link>
           <button className="text-white md:hidden" onClick={() => setOpen(false)} aria-label={t('closeMenu')}><X /></button>
         </div>
         {links}
@@ -67,7 +66,7 @@ export default function AppLayout() {
           </div>
         </header>
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6">
-          <Outlet />
+          <Suspense fallback={<div className="p-4 text-gray-500">{t('loading')}</div>}><Outlet /></Suspense>
         </main>
         <footer className="px-6 pb-20 text-xs text-gray-500">{t('disclaimer')}</footer>
       </div>

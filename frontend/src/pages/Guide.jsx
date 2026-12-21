@@ -1,4 +1,4 @@
-import { Leaf } from 'lucide-react'
+import Logo from '../components/Logo'
 import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
 import guideAr from '../guide/guide.ar.md?raw'
@@ -76,7 +76,7 @@ export default function Guide({ standalone = false }) {
   return (
     <div className="min-h-full bg-forest-50">
       <header className="flex items-center justify-between px-4 py-3 md:px-8">
-        <Link to="/" className="flex items-center gap-2 text-lg font-semibold text-forest-900"><Leaf className="text-forest-600" /> {t('brand')}</Link>
+        <Link to="/"><Logo /></Link>
         <div className="flex items-center gap-3 text-sm">
           <button className="rounded-md border border-gray-300 bg-white px-2 py-1" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>{lang === 'en' ? 'العربية' : 'English'}</button>
           <Link to={user ? '/app' : '/login'} className="font-medium text-forest-800">{user ? t('dashboard') : t('login')}</Link>

@@ -14,7 +14,8 @@ export function I18nProvider({ children }) {
     localStorage.setItem('ty_lang', lang)
     document.documentElement.lang = lang
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
-    document.title = lang === 'ar' ? 'تيرا ييلد 2 · الذكاء الزراعي' : 'TerraYeld 2 · Agricultural Intelligence'
+    document.title = lang === 'ar' ? 'تيرا ييلد 2 · الذكاء الزراعي للمملكة' : 'TerraYeld 2 · Agricultural Intelligence for Saudi Arabia'
+    document.querySelector('meta[name="description"]')?.setAttribute('content', STRINGS[lang].metaDescription)
   }, [lang])
   const t = useCallback((k, vars) => {
     let s = STRINGS[lang][k] ?? STRINGS.en[k] ?? k
