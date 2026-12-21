@@ -92,6 +92,24 @@ You get the seasonal crop water use, the net irrigation after rain, the gross ir
 
 Shows your farms and analyses on one map. To add a farm, choose **Add a farm**, click the map to place it, then give it a name and an area.
 
+## Field notes
+
+Write down what you see and do on the farm: irrigation, fertilizer, pests, planting, harvest. Pick a type, a farm and a date, write the note, and choose **Add my location** to tag where you are standing.
+
+* Notes are saved on your phone and work **without internet**, so you can write them in the field and read them later.
+* Search notes or show one farm at a time. **Export CSV** gives a file that opens in Excel with Arabic intact.
+* Notes stay on the device you wrote them on and are not sent to TerraYeld. Export them if you change phones.
+
+## Install on your phone
+
+TerraYeld can be installed like an app. It then opens from its own icon, full screen, and starts even with no signal.
+
+* **Android (Chrome or Samsung Internet):** open the site and tap **Install app** at the top, or the browser menu ⋮ and **Install app**.
+* **iPhone or iPad (Safari):** tap the Share button, then **Add to Home Screen**, then **Add**.
+* **Computer (Chrome or Edge):** click **Install app** at the top, or the install icon in the address bar.
+
+With no connection you can open the app and use field notes; the analyses need internet. When a new version is out, the app shows **Reload** to update.
+
 ## Reports
 
 Every analysis you run is saved here.

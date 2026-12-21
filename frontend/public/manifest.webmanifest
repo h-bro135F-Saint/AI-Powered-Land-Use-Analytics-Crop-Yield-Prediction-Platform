@@ -1,7 +1,8 @@
 {
+  "id": "/app",
   "name": "TerraYeld 2 · Agricultural Intelligence",
   "short_name": "TerraYeld",
-  "description": "Land suitability, crop ranking, yield and irrigation water for Saudi farms.",
+  "description": "Land suitability, crop ranking, yield and irrigation water for Saudi farms, with field notes that work offline. تحليل الأرض والمحاصيل والإنتاج والمياه للمزارع السعودية.",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",
@@ -9,9 +10,67 @@
   "theme_color": "#14532d",
   "lang": "en",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "dir": "auto",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Field notes · ملاحظات الحقل",
+      "short_name": "Notes",
+      "url": "/app/notes",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Water analytics · تحليل المياه",
+      "short_name": "Water",
+      "url": "/app/water",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Crop recommendation · توصية المحاصيل",
+      "short_name": "Crops",
+      "url": "/app/crops",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

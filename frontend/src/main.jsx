@@ -6,6 +6,8 @@ import './index.css'
 import { AuthProvider, useAuth } from './hooks/useAuth'
 import { I18nProvider, useI18n } from './hooks/useI18n'
 import FeedbackButton from './components/FeedbackButton'
+import { PwaNotices } from './components/Pwa'
+import { registerServiceWorker } from './pwa/pwa'
 import { Button, Notice } from './components/ui'
 import Auth from './pages/Auth'
 import Landing from './pages/Landing'
@@ -15,6 +17,7 @@ const AppLayout = lazy(() => import('./layouts/AppLayout'))
 const Crops = lazy(() => import('./pages/Crops'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const FeedbackInbox = lazy(() => import('./pages/FeedbackInbox'))
+const FieldNotes = lazy(() => import('./pages/FieldNotes'))
 const Guide = lazy(() => import('./pages/Guide'))
 const Land = lazy(() => import('./pages/Land'))
 const MapExplorer = lazy(() => import('./pages/MapExplorer'))
@@ -43,11 +46,15 @@ function Protected({ children }) {
   return user ? children : <Navigate to="/login" replace />
 }
 
+// Installable app: keeps the app on the phone so it opens offline.
+registerServiceWorker()
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <I18nProvider>
       <AuthProvider>
         <BrowserRouter>
+          <PwaNotices />
           <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Landing />} />
@@ -61,6 +68,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route path="yield" element={<Yield />} />
               <Route path="water" element={<Water />} />
               <Route path="map" element={<MapExplorer />} />
+              <Route path="notes" element={<FieldNotes />} />
               <Route path="reports" element={<Reports />} />
               <Route path="settings" element={<Settings />} />
               <Route path="help" element={<Guide />} />

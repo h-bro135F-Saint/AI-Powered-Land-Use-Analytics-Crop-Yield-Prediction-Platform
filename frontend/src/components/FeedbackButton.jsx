@@ -50,7 +50,7 @@ export default function FeedbackButton() {
     <>
       <button
         onClick={show}
-        className="fixed bottom-4 end-4 z-30 flex items-center gap-2 rounded-full bg-forest-800 px-4 py-2.5 text-sm font-medium text-white shadow-lg hover:bg-forest-900 print:hidden"
+        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] end-4 z-30 flex items-center gap-2 rounded-full bg-forest-800 px-4 py-2.5 text-sm font-medium text-white shadow-lg hover:bg-forest-900 print:hidden"
       >
         <MessageSquarePlus size={18} /> {t('feedback')}
       </button>

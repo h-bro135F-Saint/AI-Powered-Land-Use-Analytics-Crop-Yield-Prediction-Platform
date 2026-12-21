@@ -1,6 +1,7 @@
 import { ArrowRight, BarChart3, Droplets, FileText, Satellite, Sprout } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Logo, { LogoMark } from '../components/Logo'
+import { InstallButton } from '../components/Pwa'
 import { useI18n } from '../hooks/useI18n'
 
 const FEATURES = [
@@ -51,6 +52,7 @@ export default function Landing() {
                   {t('getStarted')} <ArrowRight size={18} className="rtl:rotate-180" />
                 </Link>
                 <Link to="/login" className="rounded-lg border border-forest-700 bg-white px-5 py-3 font-medium text-forest-800 hover:bg-forest-50">{t('tryDemo')}</Link>
+                <InstallButton label={t('installHero')} className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-3 font-medium text-gray-800 hover:bg-gray-50" />
               </div>
             </div>
             <div className="rounded-2xl border border-forest-100 bg-white/95 p-6 shadow-lg shadow-forest-900/5">
