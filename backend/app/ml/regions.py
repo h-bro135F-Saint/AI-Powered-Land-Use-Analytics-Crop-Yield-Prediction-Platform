@@ -45,12 +45,27 @@ REGION_SITES: dict[str, tuple[str, float, float]] = {
 }
 
 
+# Where the land-analysis map goes for a region, when the representative site
+# above is a town centre. Points checked on Sentinel-2 (December 2026) to sit on
+# irrigated farmland, so a first analysis shows fields rather than streets.
+LAND_SITES: dict[str, tuple[str, float, float]] = {
+    "Qassim": ("Al-Khabra farms", 26.22, 43.62),
+    "Riyadh": ("Wadi Al-Dawasir farms", 20.45, 44.95),
+    "Jazan": ("Sabya plain farms", 17.00, 42.75),
+}
+
+
 def region_list() -> list[dict]:
     """All 13 regions with their zone and representative site, for pickers."""
     out = []
     for name, (ar, zone, _, _) in REGIONS.items():
         label, lat, lon = REGION_SITES[name]
-        out.append({"name": name, "name_ar": ar, "zone": zone, "site": {"label": label, "latitude": lat, "longitude": lon}})
+        land_label, land_lat, land_lon = LAND_SITES.get(name, (label, lat, lon))
+        out.append({
+            "name": name, "name_ar": ar, "zone": zone,
+            "site": {"label": label, "latitude": lat, "longitude": lon},
+            "land_site": {"label": land_label, "latitude": land_lat, "longitude": land_lon},
+        })
     return out
 
 

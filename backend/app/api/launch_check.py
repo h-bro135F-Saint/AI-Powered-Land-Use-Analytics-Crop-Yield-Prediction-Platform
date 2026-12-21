@@ -23,9 +23,9 @@ DEMO = {
         "full_name": "Demo Farmer",
         "role": "farmer",
         "farms": [
-            ("Buraydah wheat farm", "Qassim", 50, 26.33, 43.97),
-            ("Al-Kharj fodder farm", "Riyadh", 120, 24.15, 47.31),
-            ("Hail potato farm", "Hail", 35, 27.48, 41.62),
+            ("Al-Khabra wheat farm", "Qassim", 50, 26.22, 43.62),
+            ("Wadi Al-Dawasir alfalfa farm", "Riyadh", 120, 20.45, 44.95),
+            ("Qassim potato farm", "Qassim", 35, 26.24, 43.65),
         ],
     },
     "consultant": {
@@ -33,9 +33,9 @@ DEMO = {
         "full_name": "Demo Consultant",
         "role": "consultant",
         "farms": [
-            ("Al-Ahsa palm grove", "Eastern Province", 20, 25.38, 49.59),
-            ("Al-Jouf olive farm", "Al-Jouf", 80, 29.80, 39.87),
-            ("Jazan sorghum plots", "Jazan", 15, 16.95, 42.65),
+            ("Al-Ahsa palm grove", "Eastern Province", 20, 25.42, 49.62),
+            ("Jazan sorghum plots", "Jazan", 15, 17.00, 42.75),
+            ("Qatif vegetable farm", "Eastern Province", 8, 26.55, 49.98),
         ],
     },
 }
@@ -96,6 +96,19 @@ def launch(step: str = Query(...), who: str = "farmer", i: int = 0, pts: str = "
             except Exception as e:  # noqa: BLE001
                 res.append((p, str(e)[:100]))
         return res
+    if step == "reseed":
+        from app.models import Analysis
+
+        with SessionLocal() as db:
+            for d in DEMO.values():
+                u = db.scalar(select(User).where(User.email == d["email"]))
+                farms = db.scalars(select(Farm).where(Farm.user_id == u.id).order_by(Farm.id)).all()
+                for f, (name, region, area, lat, lon) in zip(farms, d["farms"]):
+                    f.farm_name, f.location_name, f.area_hectares, f.latitude, f.longitude = name, region, area, lat, lon
+                for a in db.scalars(select(Analysis).where(Analysis.user_id == u.id)):
+                    db.delete(a)
+            db.commit()
+        return {"ok": True}
     if step == "seed":
         made = []
         with SessionLocal() as db:
@@ -120,16 +133,21 @@ def launch(step: str = Query(...), who: str = "farmer", i: int = 0, pts: str = "
     if step == "farms":
         return {"farms": farms}
     if step == "water":
-        crop = {0: "wheat", 1: "alfalfa", 2: "potato"}.get(i, "date_palm") if who == "farmer" else {0: "date_palm", 1: "olive", 2: "sorghum"}[i]
-        past = _call(c, "POST", "/api/water/estimate", h, json={**loc, "crop": crop, "planting_date": "2025-11-15", "area_ha": f["area_hectares"], "save": False})
-        nxt = _call(c, "POST", "/api/water/estimate", h, json={**loc, "crop": crop, "planting_date": "2027-02-01", "irrigation": "drip", "area_ha": f["area_hectares"]})
+        crop = {0: "wheat", 1: "alfalfa", 2: "potato"}.get(i, "date_palm") if who == "farmer" else {0: "date_palm", 1: "sorghum", 2: "tomato"}[i]
+        md = {"wheat": "11-15", "alfalfa": "10-01", "potato": "01-15", "date_palm": "03-01", "sorghum": "07-01", "tomato": "10-01"}[crop]
+        irr = {"wheat": "center_pivot", "alfalfa": "center_pivot", "potato": "center_pivot"}.get(crop, "drip")
+        past = _call(c, "POST", "/api/water/estimate", h, json={**loc, "crop": crop, "planting_date": f"2024-{md}", "irrigation": irr, "area_ha": f["area_hectares"], "save": False})
+        nxt = _call(c, "POST", "/api/water/estimate", h, json={**loc, "crop": crop, "planting_date": f"2027-{md}", "irrigation": irr, "area_ha": f["area_hectares"]})
+        for r in (past, nxt):
+            j = r.get("json", {})
+            r["json"] = {k: j.get(k) for k in ("weather_source", "season_days", "seasonal_et0_mm", "seasonal_etc_mm", "net_irrigation_mm", "gross_irrigation_m3_per_ha", "gross_irrigation_m3_total", "peak_daily_etc_mm", "detail")}
         return {"farm": f["farm_name"], "observed": past, "typical_saved": nxt}
     if step == "land":
         return {"farm": f["farm_name"], "r": _call(c, "POST", "/api/land/analyze", h, json={**loc, "half_size_m": 1000})}
     if step == "crops":
         return {"farm": f["farm_name"], "r": _call(c, "POST", "/api/crops/recommend", h, json=loc)}
     if step == "yield":
-        crop = {"farmer": ["wheat", "barley", "potato"], "consultant": ["date_palm", "wheat", "onion"]}[who][i]
+        crop = {"farmer": ["wheat", "barley", "potato"], "consultant": ["date_palm", "onion", "tomato"]}[who][i]
         return {"farm": f["farm_name"], "r": _call(c, "POST", "/api/yield/predict", h, json={**loc, "crop": crop, "area_ha": f["area_hectares"]})}
     if step == "reports":
         items = c.get("/api/analyses", headers=h).json()

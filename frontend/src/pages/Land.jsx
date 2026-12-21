@@ -31,7 +31,8 @@ export default function Land() {
     setRegion(name)
     const r = list.find((x) => x.name === name)
     if (r) {
-      const p = [r.site.latitude, r.site.longitude]
+      const s = r.land_site || r.site
+      const p = [s.latitude, s.longitude]
       setLoc(p); setRes(null); setFocus({ center: p, zoom: 11 })
     }
   }
