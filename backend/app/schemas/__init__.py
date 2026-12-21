@@ -114,6 +114,7 @@ class YieldIn(Location):
     harvest_year: int | None = Field(default=None, ge=2001, le=2100)
     soil_ece: float | None = Field(default=None, ge=0, le=60)
     region: str | None = Field(default=None, max_length=40, description="Saudi administrative region; default: nearest to the point")
+    palms: int | None = Field(default=None, ge=1, le=2_000_000, description="Date palm only: number of fruitful palms on the farm")
     save: bool = True
 
 

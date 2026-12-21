@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import LocationFields from '../components/LocationFields'
 import { ApiText, Badge, Button, Card, Field, Input, Notice, Select, classTone, fmt } from '../components/ui'
@@ -18,11 +18,26 @@ export default function Crops() {
   const regions = useApi('/api/crops/regions')
   const [region, setRegion] = useState('')
   const [focus, setFocus] = useState(null)
-  const [f, setF] = useState({ soil_ph: 7.8, soil_ece: 4, soil_texture: 'sandy_loam', irrigation: 'center_pivot', water_available_m3_ha: '', season_temp_c: '', nitrogen: '', phosphorus: '', potassium: '' })
+  const [f, setF] = useState({ soil_ph: 7.8, soil_ece: '', soil_texture: 'sandy_loam', irrigation: 'center_pivot', water_available_m3_ha: '', season_temp_c: '', nitrogen: '', phosphorus: '', potassium: '' })
   const [res, setRes] = useState(null)
   const [err, setErr] = useState(null)
   const [busy, setBusy] = useState(false)
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const [pointSal, setPointSal] = useState(null)
+  const [eceTyped, setEceTyped] = useState(false)
+  const set = (k) => (e) => { if (k === 'soil_ece') setEceTyped(true); setF({ ...f, [k]: e.target.value }) }
+
+  // Salinity follows the map point (ISRIC salinity map) until the user types a lab value.
+  useEffect(() => {
+    let live = true
+    api.get('/api/crops/site', { params: { latitude: loc[0], longitude: loc[1] } })
+      .then(({ data }) => {
+        if (!live) return
+        setPointSal(data.salinity)
+        if (!eceTyped && data.salinity?.ece != null) setF((prev) => ({ ...prev, soil_ece: data.salinity.ece }))
+      })
+      .catch(() => { if (live) setPointSal(null) })
+    return () => { live = false }
+  }, [loc[0], loc[1]])
   const num = (v) => (v === '' ? null : Number(v))
 
   const list = regions.data?.regions || []
@@ -36,7 +51,7 @@ export default function Crops() {
     if (r) {
       const p = [r.site.latitude, r.site.longitude]
       setLoc(p); setRes(null); setFocus({ center: p, zoom: 10 })
-      setF({ ...f, soil_ph: r.defaults.soil_ph, soil_ece: r.defaults.soil_ece, soil_texture: r.defaults.soil_texture })
+      setF({ ...f, soil_ph: r.defaults.soil_ph, soil_ece: eceTyped ? f.soil_ece : r.defaults.soil_ece, soil_texture: r.defaults.soil_texture })
     }
   }
 
@@ -68,7 +83,7 @@ export default function Crops() {
             <LocationFields value={loc} onChange={setLoc} height={200} focus={focus} />
             <div className="grid grid-cols-2 gap-3">
               <Field label={t('soilPh')}><Input type="number" step="0.1" required value={f.soil_ph} onChange={set('soil_ph')} /></Field>
-              <Field label={t('soilEce')}><Input type="number" step="0.1" required value={f.soil_ece} onChange={set('soil_ece')} /></Field>
+              <Field label={t('soilEce')} hint={pointSal && !eceTyped ? t('salinityPoint', { v: pointSal.ece }) : null}><Input type="number" step="0.1" min="0" max="60" value={f.soil_ece} onChange={set('soil_ece')} /></Field>
               <Field label={t('soilTexture')}><Select value={f.soil_texture} onChange={set('soil_texture')} options={textureOptions(t)} /></Field>
               <Field label={t('irrigation')}><Select value={f.irrigation} onChange={set('irrigation')} options={irrigationOptions(t)} /></Field>
               <Field label={t('waterAvail')} hint={t('optional')}><Input type="number" value={f.water_available_m3_ha} onChange={set('water_available_m3_ha')} /></Field>
