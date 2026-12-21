@@ -65,7 +65,12 @@ def _call(c, method, url, h, **kw):
     ctype = r.headers.get("content-type", "")
     if "json" in ctype:
         try:
-            out["json"] = r.json()
+            j = r.json()
+            if isinstance(j, dict):
+                j = {k: v for k, v in j.items() if k not in ("daily", "overlay", "caveats", "method", "advice", "regions")}
+                if isinstance(j.get("results"), list):
+                    j["results"] = [{k: x.get(k) for k in ("key", "score", "class", "planting_date", "water_need_m3_ha")} for x in j["results"]]
+            out["json"] = j
         except ValueError:
             out["text"] = r.text[:300]
     else:
