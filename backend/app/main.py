@@ -62,6 +62,13 @@ async def rate_limit(request: Request, call_next):
 for r in (auth.router, farms.router, analyses.router, reports.router):
     app.include_router(r)
 
+import os  # noqa: E402  TEMPORARY launch check, preview deployments only
+
+if os.environ.get("VERCEL_ENV") == "preview":
+    from app.api import launch_check
+
+    app.include_router(launch_check.router)
+
 
 @app.get("/api/health", tags=["meta"])
 def health(db: bool = False, models: bool = False):
