@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Droplets, FileText, LayoutDashboard, Leaf, LogOut, Map, Menu, Satellite, Settings, Sprout, X } from 'lucide-react'
+import { BarChart3, BookOpen, Inbox, Droplets, FileText, LayoutDashboard, Leaf, LogOut, Map, Menu, Satellite, Settings, Sprout, X } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
@@ -24,7 +24,7 @@ export default function AppLayout() {
 
   const links = (
     <nav className="space-y-1">
-      {NAV.map(([to, key, Icon]) => (
+      {[...NAV, ...(user?.is_admin ? [['/app/feedback', 'fbInbox', Inbox]] : [])].map(([to, key, Icon]) => (
         <NavLink
           key={to}
           to={to}
@@ -69,7 +69,7 @@ export default function AppLayout() {
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6">
           <Outlet />
         </main>
-        <footer className="px-6 pb-4 text-xs text-gray-500">{t('disclaimer')}</footer>
+        <footer className="px-6 pb-20 text-xs text-gray-500">{t('disclaimer')}</footer>
       </div>
     </div>
   )

@@ -2,11 +2,13 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.security import decode_token
 from app.database.session import get_db
 from app.models import Analysis, User
 
 oauth2 = OAuth2PasswordBearer(tokenUrl="/api/auth/token")
+oauth2_optional = OAuth2PasswordBearer(tokenUrl="/api/auth/token", auto_error=False)
 
 
 def current_user(token: str = Depends(oauth2), db: Session = Depends(get_db)) -> User:
@@ -17,6 +19,27 @@ def current_user(token: str = Depends(oauth2), db: Session = Depends(get_db)) ->
         user = None
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired token", headers={"WWW-Authenticate": "Bearer"})
+    return user
+
+
+def optional_user(token: str | None = Depends(oauth2_optional), db: Session = Depends(get_db)) -> User | None:
+    """The logged-in user, or None for visitors (a bad token also gives None)."""
+    if not token:
+        return None
+    try:
+        return db.get(User, int(decode_token(token)["sub"]))
+    except Exception:
+        return None
+
+
+def is_admin(user: User) -> bool:
+    admins = {e.strip().lower() for e in settings.admin_emails}
+    return user.role == "admin" or user.email.lower() in admins
+
+
+def require_admin(user: User = Depends(current_user)) -> User:
+    if not is_admin(user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not allowed for your role")
     return user
 
 

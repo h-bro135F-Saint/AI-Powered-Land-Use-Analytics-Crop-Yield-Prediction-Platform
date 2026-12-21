@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import analyses, auth, farms, reports
+from app.api import analyses, auth, farms, feedback, reports
 from app.core.config import settings
 from sqlalchemy import text
 
@@ -59,7 +59,7 @@ async def rate_limit(request: Request, call_next):
     return await call_next(request)
 
 
-for r in (auth.router, farms.router, analyses.router, reports.router):
+for r in (auth.router, farms.router, analyses.router, reports.router, feedback.router):
     app.include_router(r)
 
 

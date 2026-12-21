@@ -125,3 +125,7 @@ Change the language and see your account details.
 * Elevation: Copernicus DEM
 * Production statistics: FAOSTAT and GASTAT (Saudi General Authority for Statistics)
 * Water method: FAO Irrigation and Drainage Paper 56
+
+## Send us feedback
+
+Tap **Feedback** at the bottom of any page to tell us what works, what is broken or what you would like added. You can write in Arabic or English, and you do not need an account. Add a phone number or email only if you want a reply. We count visits anonymously, without cookies.
