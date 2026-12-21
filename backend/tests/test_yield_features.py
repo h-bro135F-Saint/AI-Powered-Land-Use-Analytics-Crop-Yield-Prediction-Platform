@@ -102,3 +102,32 @@ def test_yield_interval_uses_crop_width():
     meta = json.loads(path.read_text(encoding="utf-8"))
     by_crop = meta["interval"].get("relative_q_by_crop", {})
     assert "date_palm" in by_crop and 0 < by_crop["date_palm"] < 1
+
+
+def test_date_palm_per_palm_production(monkeypatch):
+    from pathlib import Path
+
+    from app.core.config import settings
+    from app.services import yield_service
+
+    models = Path(__file__).resolve().parents[2] / "machine-learning" / "saved_models"
+    if not (models / "date_palm_per_tree.json").exists():
+        return
+    monkeypatch.setattr(settings, "models_dir", models)
+    yield_service._load.cache_clear()
+    yield_service._palm_table.cache_clear()
+    try:
+        plain = yield_service.predict("date_palm", 26.33, 43.97, 10)
+        assert plain["production_basis"] == "area" and 40 < plain["per_palm"]["kg_per_palm"] < 80
+        assert plain["per_palm"]["level"] == "region" and "palms" not in plain["per_palm"]
+        counted = yield_service.predict("date_palm", 26.33, 43.97, 10, palms=1000)
+        kg = counted["per_palm"]["kg_per_palm"]
+        assert counted["production_basis"] == "palms"
+        assert counted["production_t"] == round(1000 * kg / 1000, 1)
+        lo, hi = counted["production_interval_t"]
+        assert lo < counted["production_t"] < hi
+        assert counted["per_palm"]["yield_t_ha_from_palms"] == round(counted["production_t"] / 10, 2)
+        assert "per_palm" not in yield_service.predict("wheat", 26.33, 43.97, 10)
+    finally:
+        yield_service._load.cache_clear()
+        yield_service._palm_table.cache_clear()

@@ -12,7 +12,7 @@ from app.models import Analysis, User
 from app.schemas import AnalysisOut, AnalysisSummary, LandIn, RecommendIn, WaterIn, YieldIn
 from app.ml.regions import REGIONS, nearest_region, region_list, resolve_region
 from app.services import elevation as elevation_svc
-from app.services import land, region_profiles, weather, yield_service
+from app.services import land, region_profiles, salinity_map, weather, yield_service
 from app.services.crops import CROPS, get_crop
 from app.services.suitability import SOIL_TEST_ADVICE, SiteConditions, recommend
 from app.services.water import IRRIGATION_EFFICIENCY, crop_water_budget
@@ -51,6 +51,17 @@ def crop_regions():
     return {"regions": region_profiles.all_profiles()}
 
 
+@router.get("/crops/site", tags=["crops"])
+def crop_site(latitude: float = Query(..., ge=16, le=32.5), longitude: float = Query(..., ge=34, le=56)):
+    """Map-based soil salinity at a point, used to pre-fill the ECe field."""
+    region = nearest_region(latitude, longitude)
+    sal = salinity_map.point_salinity(latitude, longitude)
+    if sal is None:
+        prof = region_profiles.profile(region)
+        sal = {**(prof["salinity"] or {}), "ece": prof["defaults"]["soil_ece"], "source": prof["sources"]["salinity"]}
+    return {"region": region, "salinity": sal}
+
+
 @router.get("/crops/{key}", tags=["crops"])
 def crop_detail(key: str):
     try:
@@ -83,7 +94,16 @@ def recommend_for(body: RecommendIn) -> tuple[dict, str]:
     defaults = prof["defaults"]
     from_region = [k for k in ("soil_ph", "soil_texture", "soil_ece") if getattr(body, k) is None]
     soil_ph = body.soil_ph if body.soil_ph is not None else defaults["soil_ph"]
-    soil_ece = body.soil_ece if body.soil_ece is not None else defaults["soil_ece"]
+    salinity_source = "user input"
+    soil_ece = body.soil_ece
+    if soil_ece is None:
+        point_sal = salinity_map.point_salinity(body.latitude, body.longitude)
+        if point_sal is not None:
+            soil_ece, salinity_source = point_sal["ece"], point_sal["source"]
+        else:
+            soil_ece, salinity_source = defaults["soil_ece"], prof["sources"]["salinity"]
+    if salinity_source != prof["sources"]["salinity"] and "soil_ece" in from_region:
+        from_region.remove("soil_ece")  # came from the map at the point, not the regional default
     soil_texture = body.soil_texture or defaults["soil_texture"]
     point_elev = elevation_svc.point_elevation(round(body.latitude, 4), round(body.longitude, 4))
     elevation = point_elev if point_elev is not None else prof["elevation_m"]
@@ -138,7 +158,7 @@ def recommend_for(body: RecommendIn) -> tuple[dict, str]:
         "results": results,
         "region": {**prof, "chosen_by": region_how},
         "site_used": {
-            "soil_ph": soil_ph, "soil_ece": soil_ece, "soil_texture": soil_texture,
+            "soil_ph": soil_ph, "soil_ece": soil_ece, "soil_texture": soil_texture, "salinity_source": salinity_source,
             "elevation_m": elevation, "elevation_source": elevation_source, "temperature_correction_c": temp_correction,
             "from_region_defaults": from_region,
         },
@@ -225,7 +245,7 @@ def yield_model():
 @router.post("/yield/predict", tags=["yield"])
 def yield_predict(body: YieldIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     try:
-        out = yield_service.predict(body.crop, body.latitude, body.longitude, body.area_ha, body.harvest_year, body.soil_ece, body.region)
+        out = yield_service.predict(body.crop, body.latitude, body.longitude, body.area_ha, body.harvest_year, body.soil_ece, body.region, body.palms)
     except yield_service.ModelNotTrained as e:
         raise HTTPException(503, str(e)) from e
     except weather.WeatherUnavailable as e:

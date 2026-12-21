@@ -56,7 +56,7 @@ You get the share of the 2 km × 2 km window that is water, dense vegetation, sp
 
 Ranks 11 crops (wheat, barley, tomato, potato, onion, alfalfa, date palm, sorghum, grapes, olives and citrus) for the site.
 
-1. Pick the region and the field on the map. The region's typical topsoil (pH, texture) and salinity are filled in for you.
+1. Pick the region and the field on the map. The region's typical topsoil (pH, texture) is filled in, and salinity is read from the soil salinity map at the exact point you pick.
 2. If you have a soil test, enter your own **pH** and **salinity (ECe)**. These two matter most.
 3. Optionally enter the water you can supply per hectare per season and your irrigation method.
 4. Press **Run analysis**.
@@ -72,6 +72,7 @@ Yield prediction covers wheat, barley, date palm, tomato, potato and onion.
 1. Pick the field, the crop and the area in hectares.
 2. Leave the harvest year empty for next season, or choose one.
 3. Optionally enter soil salinity (ECe) to apply a salinity penalty.
+   For date palm you can also enter your number of fruitful palms: production is then your palm count times the dates per palm in your region (from GASTAT), which is steadier than a per-hectare figure.
 4. Press **Run analysis**.
 
 You get the expected yield in tonnes per hectare, the likely range, and the total production for your area. The model is trained on Saudi and regional production statistics, so it predicts a regional expectation for the season, not the result of one particular field. Your own management can move the real yield well above or below it.

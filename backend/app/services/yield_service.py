@@ -23,6 +23,40 @@ from app.services.suitability import salinity_yield_potential
 
 MODEL_FILE = "yield_model.joblib"
 META_FILE = "yield_model.json"
+PALM_FILE = "date_palm_per_tree.json"
+
+
+@lru_cache(maxsize=2)
+def _palm_table(models_dir: Path) -> dict | None:
+    """GASTAT kg per fruitful palm by region (machine-learning/yield_prediction/palm_per_tree.py)."""
+    path = models_dir / PALM_FILE
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def per_palm(region_name: str, palms: int | None, salinity_factor: float = 1.0) -> dict | None:
+    """Dates per fruitful palm in the region (latest GASTAT year) and, with a palm count, production."""
+    table = _palm_table(settings.models_dir)
+    if not table:
+        return None
+    reg = table["by_region"].get(region_name)
+    level = "region" if reg else "national"
+    reg = reg or table["national"]
+    q = table["relative_q"]
+    kg = reg["kg_per_palm"] * salinity_factor
+    out = {
+        "kg_per_palm": round(kg, 1),
+        "interval_kg": [round(kg * (1 - q), 1), round(kg * (1 + q), 1)],
+        "year": reg["year"],
+        "level": level,
+        "national_kg_per_palm": table["national"]["kg_per_palm"],
+        "method": f"GASTAT {reg['year']}: production / fruitful palms in {region_name if level == 'region' else 'Saudi Arabia'}. "
+                  f"Same as the latest year, which beat other designs in backtests "
+                  f"({table['designs'][table['chosen']]['mean_error_pct']}% mean error by region); interval ±{q:.0%}.",
+    }
+    if palms:
+        t = palms * kg / 1000
+        out.update(palms=palms, production_t=round(t, 1), production_interval_t=[round(t * (1 - q), 1), round(t * (1 + q), 1)])
+    return out
 
 
 class ModelNotTrained(RuntimeError):
@@ -65,6 +99,7 @@ def predict(
     harvest_year: int | None = None,
     soil_ece: float | None = None,
     region: str | None = None,
+    palms: int | None = None,
 ) -> dict:
     """Expected yield for `crop` in `harvest_year`.
 
@@ -121,16 +156,23 @@ def predict(
     salinity_factor = salinity_yield_potential(profile, soil_ece) if soil_ece is not None else 1.0
     adj, adj_lo, adj_hi = y_hat * salinity_factor, lo * salinity_factor, hi * salinity_factor
     test = meta["test_metrics"].get(meta["model_name"])
+    palm = per_palm(region_name, palms, salinity_factor) if crop == "date_palm" else None
+    production, production_iv = round(adj * area_ha, 1), [round(adj_lo * area_ha, 1), round(adj_hi * area_ha, 1)]
+    if palm and palms:
+        # A palm count is the farmer's own figure, so production comes from it.
+        production, production_iv = palm["production_t"], palm["production_interval_t"]
+        palm["yield_t_ha_from_palms"] = round(production / area_ha, 2)
 
-    return {
+    out = {
         "crop": crop,
         "name_en": profile.name_en,
         "harvest_year": target,
         "yield_t_ha": round(adj, 2),
         "interval_t_ha": [round(adj_lo, 2), round(adj_hi, 2)],
         "interval_coverage": meta["interval"]["nominal_coverage"],
-        "production_t": round(adj * area_ha, 1),
-        "production_interval_t": [round(adj_lo * area_ha, 1), round(adj_hi * area_ha, 1)],
+        "production_t": production,
+        "production_interval_t": production_iv,
+        "production_basis": "palms" if palm and palms else "area",
         "area_ha": area_ha,
         "model_yield_t_ha": round(y_hat, 2),
         "national_yield_t_ha": round(national, 2),
@@ -159,3 +201,11 @@ def predict(
             "The salinity adjustment uses the Maas-Hoffman response and is applied after the model.",
         ],
     }
+    if palm:
+        out["per_palm"] = palm
+        out["caveats"].append(
+            "Date palm: no model beat last season's yield on FAOSTAT's national t/ha series, whose swings come mostly from "
+            "revised palm-area figures. Dates per fruitful palm (GASTAT, by region) are much steadier; "
+            + ("production here is your palm count × that figure." if palms else "enter your number of fruitful palms to get production from it.")
+        )
+    return out
