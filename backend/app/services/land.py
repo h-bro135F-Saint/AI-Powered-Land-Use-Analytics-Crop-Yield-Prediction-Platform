@@ -231,7 +231,8 @@ def find_scene(lat: float, lon: float, start: date, end: date, max_cloud: float 
         )
         items = list(search.items())
     except Exception as e:  # network or catalogue errors
-        raise LandUnavailable(f"Sentinel-2 catalogue search failed: {e}") from e
+        log.warning("Sentinel-2 catalogue search failed: %s", e)
+        raise LandUnavailable("The Sentinel-2 satellite catalogue could not be reached. Try again in a few minutes.") from e
     if not items:
         raise LandUnavailable("No Sentinel-2 scene under the cloud limit in that date window.")
     best = min(items, key=lambda it: it.properties.get("eo:cloud_cover", 100))
@@ -292,7 +293,8 @@ def analyse_point(lat: float, lon: float, start: date, end: date, half_size_m: f
             futures = {k: pool.submit(_read_window, scene.hrefs[k], lon, lat, half_size_m, shape) for k in keys}
             got = {k: f.result() for k, f in futures.items()}
     except Exception as e:
-        raise LandUnavailable(f"Reading Sentinel-2 imagery failed: {e}") from e
+        log.warning("Reading Sentinel-2 imagery failed: %s", e)
+        raise LandUnavailable("Sentinel-2 imagery could not be read. Try again in a few minutes.") from e
     wgs_bounds = got["red"][1]
     scl = got["scl"][0] if "scl" in got else None
     t_read = time.monotonic() - t0 - t_search

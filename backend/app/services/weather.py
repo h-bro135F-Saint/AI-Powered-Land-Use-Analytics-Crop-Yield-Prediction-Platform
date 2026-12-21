@@ -13,12 +13,17 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import httpx
+import logging
 
 from app.core.config import settings
 from app.services.water import DailyWeather
 
 PARAMS = ["T2M_MAX", "T2M_MIN", "T2M", "RH2M", "WS2M", "ALLSKY_SFC_SW_DWN", "PRECTOTCORR"]
 FILL = -999.0
+
+
+log = logging.getLogger(__name__)
+WEATHER_DOWN = "The NASA POWER weather service could not be reached. Try again in a few minutes."
 
 
 class WeatherUnavailable(RuntimeError):
@@ -51,7 +56,8 @@ def fetch_daily(lat: float, lon: float, start: date, end: date, client: httpx.Cl
         r = c.get(url, params=query)
         r.raise_for_status()
     except httpx.HTTPError as e:
-        raise WeatherUnavailable(f"NASA POWER request failed: {e}") from e
+        log.warning("NASA POWER request failed: %s", e)
+        raise WeatherUnavailable(WEATHER_DOWN) from e
     data = r.json()
     path.write_text(json.dumps(data), encoding="utf-8")
     return data
@@ -196,7 +202,8 @@ def fetch_monthly(lat: float, lon: float, start_year: int, end_year: int, client
             r = c.get(f"{settings.nasa_power_url}/monthly/point", params=query)
             r.raise_for_status()
         except httpx.HTTPError as e:
-            raise WeatherUnavailable(f"NASA POWER request failed: {e}") from e
+            log.warning("NASA POWER request failed: %s", e)
+            raise WeatherUnavailable(WEATHER_DOWN) from e
         raw = r.json()
         path.write_text(json.dumps(raw), encoding="utf-8")
     p = raw["properties"]["parameter"]

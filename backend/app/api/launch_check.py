@@ -111,7 +111,7 @@ def launch(step: str = Query(...), who: str = "farmer", i: int = 0):
     if step == "crops":
         return {"farm": f["farm_name"], "r": _call(c, "POST", "/api/crops/recommend", h, json=loc)}
     if step == "yield":
-        crop = {"farmer": ["wheat", "alfalfa", "potato"], "consultant": ["date_palm", "olive", "sorghum"]}[who][i]
+        crop = {"farmer": ["wheat", "barley", "potato"], "consultant": ["date_palm", "wheat", "onion"]}[who][i]
         return {"farm": f["farm_name"], "r": _call(c, "POST", "/api/yield/predict", h, json={**loc, "crop": crop, "area_ha": f["area_hectares"]})}
     if step == "reports":
         items = c.get("/api/analyses", headers=h).json()
