@@ -1,12 +1,20 @@
 """Saudi administrative regions, grouped by side of the country.
 
-Centroids are approximate geographic centres, used only to pick the region
-for a map point when the user does not choose one. Points near a border can
-land in the neighbouring region; the API reports which region it used.
+A map point is placed in a region by its outline (Natural Earth admin-1,
+simplified, in services/report_assets/saudi_regions.json). Points just outside
+every outline (the coast, simplification slivers) take the region whose outline
+is closest. Centroids are a last resort when the outlines are missing. The
+outlines are simplified, so points within a few km of a border can still land
+in the neighbouring region; the API reports which region it used.
 """
 from __future__ import annotations
 
+import json
 import math
+from functools import lru_cache
+from pathlib import Path
+
+_OUTLINES = Path(__file__).resolve().parents[1] / "services" / "report_assets" / "saudi_regions.json"
 
 # name -> (Arabic name, zone, centroid lat, centroid lon)
 REGIONS: dict[str, tuple[str, str, float, float]] = {
@@ -69,12 +77,55 @@ def region_list() -> list[dict]:
     return out
 
 
-def nearest_region(lat: float, lon: float) -> str:
-    def d(c):
-        _, _, la, lo = REGIONS[c]
-        return math.hypot(lat - la, (lon - lo) * math.cos(math.radians(lat)))
+@lru_cache(maxsize=1)
+def _outlines() -> dict[str, list[list[list[float]]]]:
+    try:
+        regions = json.loads(_OUTLINES.read_text())["regions"]
+    except (OSError, ValueError, KeyError):
+        return {}
+    return {k: v for k, v in regions.items() if k in REGIONS}
 
-    return min(REGIONS, key=d)
+
+def _inside(lon: float, lat: float, ring: list[list[float]]) -> bool:
+    """Ray casting point-in-polygon on a ring of [lon, lat] vertices."""
+    hit = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]
+        xj, yj = ring[j]
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+            hit = not hit
+        j = i
+    return hit
+
+
+def _segment_distance(lon: float, lat: float, a: list[float], b: list[float]) -> float:
+    k = math.cos(math.radians(lat))
+    ax, ay, bx, by, px = a[0] * k, a[1], b[0] * k, b[1], lon * k
+    dx, dy = bx - ax, by - ay
+    t = 0.0 if dx == dy == 0 else max(0.0, min(1.0, ((px - ax) * dx + (lat - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - (ax + t * dx), lat - (ay + t * dy))
+
+
+def nearest_region(lat: float, lon: float) -> str:
+    """The region whose outline contains the point, else the closest outline."""
+    shapes = _outlines()
+    if not shapes:
+        def d(c):
+            _, _, la, lo = REGIONS[c]
+            return math.hypot(lat - la, (lon - lo) * math.cos(math.radians(lat)))
+
+        return min(REGIONS, key=d)
+    for name, rings in shapes.items():
+        if any(_inside(lon, lat, ring) for ring in rings):
+            return name
+
+    def gap(name: str) -> float:
+        return min(
+            _segment_distance(lon, lat, ring[i - 1], ring[i]) for ring in shapes[name] for i in range(len(ring))
+        )
+
+    return min(shapes, key=gap)
 
 
 def resolve_region(region: str | None, lat: float, lon: float) -> tuple[str, str]:

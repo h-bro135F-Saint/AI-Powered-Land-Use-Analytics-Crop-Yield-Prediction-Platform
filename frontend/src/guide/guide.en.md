@@ -7,7 +7,7 @@ Every number is an estimate built from open satellite, weather, soil and farm st
 ## Try it in one minute
 
 1. Open the app and choose **Log in**.
-2. Press **Try the demo account**. It signs you in as a demo farmer who already has three farms (Qassim, Riyadh and Hail) and saved analyses.
+2. Press **Try the demo account**. It signs you in as a demo farmer who already has three farms (two in Qassim and one in Wadi Al-Dawasir) and saved analyses.
 3. Look around the dashboard, then run any analysis yourself.
 
 | Demo account | Email | Password |
@@ -85,7 +85,7 @@ Estimates how much irrigation water a crop needs, using the FAO-56 method and NA
 
 You get the seasonal crop water use, the net irrigation after rain, the gross irrigation after losses of your irrigation method (in m³ per hectare and for the whole field), the peak daily use, and a daily chart. Future seasons use a typical year from the last 10 years of weather; past seasons use the weather that actually happened.
 
-**Good to know:** saline water needs extra water for leaching, which is not included.
+**Good to know:** saline water needs extra water for leaching, which is not included. Alfalfa results cover one cutting cycle; a year has several, so multiply for the whole year. Date palm results cover a full year.
 
 ## Map explorer
 
