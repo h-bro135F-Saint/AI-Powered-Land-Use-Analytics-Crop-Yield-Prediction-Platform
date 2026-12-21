@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { lazy, Suspense } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
@@ -7,19 +7,26 @@ import { AuthProvider, useAuth } from './hooks/useAuth'
 import { I18nProvider, useI18n } from './hooks/useI18n'
 import FeedbackButton from './components/FeedbackButton'
 import { Button, Notice } from './components/ui'
-import AppLayout from './layouts/AppLayout'
 import Auth from './pages/Auth'
-import Crops from './pages/Crops'
-import Dashboard from './pages/Dashboard'
-import FeedbackInbox from './pages/FeedbackInbox'
-import Guide from './pages/Guide'
-import Land from './pages/Land'
 import Landing from './pages/Landing'
-import MapExplorer from './pages/MapExplorer'
-import Reports from './pages/Reports'
-import Settings from './pages/Settings'
-import Water from './pages/Water'
-import Yield from './pages/Yield'
+
+// The landing and sign-in pages load first; the app (maps, charts) loads on demand.
+const AppLayout = lazy(() => import('./layouts/AppLayout'))
+const Crops = lazy(() => import('./pages/Crops'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const FeedbackInbox = lazy(() => import('./pages/FeedbackInbox'))
+const Guide = lazy(() => import('./pages/Guide'))
+const Land = lazy(() => import('./pages/Land'))
+const MapExplorer = lazy(() => import('./pages/MapExplorer'))
+const Reports = lazy(() => import('./pages/Reports'))
+const Settings = lazy(() => import('./pages/Settings'))
+const Water = lazy(() => import('./pages/Water'))
+const Yield = lazy(() => import('./pages/Yield'))
+
+function Loading() {
+  const { t } = useI18n()
+  return <div className="p-8 text-gray-500">{t('loading')}</div>
+}
 
 function Protected({ children }) {
   const { user, loading, failed, retry } = useAuth()
@@ -41,6 +48,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <I18nProvider>
       <AuthProvider>
         <BrowserRouter>
+          <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Auth mode="login" />} />
@@ -60,6 +68,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
           <FeedbackButton />
         </BrowserRouter>
         {/* Vercel Web Analytics: cookieless, anonymous page views. Query

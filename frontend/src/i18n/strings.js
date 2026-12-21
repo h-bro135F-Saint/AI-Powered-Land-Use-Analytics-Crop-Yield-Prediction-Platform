@@ -4,6 +4,7 @@
 export const STRINGS = {
   en: {
     brand: 'TerraYeld 2',
+    metaDescription: "Check land suitability, rank crops, estimate yield and plan irrigation water for any farm in Saudi Arabia's 13 regions, using Sentinel-2 satellite, NASA weather and FAO data. In English and Arabic.",
     dashboard: 'Dashboard', land: 'Land Analysis', crops: 'Crop Recommendation', yield: 'Yield Prediction',
     water: 'Water Analytics', map: 'Map Explorer', reports: 'Reports', settings: 'Settings',
     login: 'Log in', register: 'Create account', logout: 'Log out', email: 'Email', password: 'Password', fullName: 'Full name',
@@ -29,6 +30,10 @@ export const STRINGS = {
     landingKicker: 'Saudi Arabia · all 13 regions', howItWorks: 'How it works', fiveQuestions: 'Five questions it answers',
     q1: 'Is this land suitable for agriculture?', q2: 'Which crops suit it best?', q3: 'How much could it produce?', q4: 'How much water will the crop need?', q5: 'What could limit production?',
     whatsIn: "What's in the platform",
+    statRegions: 'Saudi regions covered', statCrops: 'crops ranked', statTools: 'analysis tools', statLangs: 'English and Arabic',
+    ctaTitle: 'See what your land can grow', ctaText: 'Create a free account, or open the shared demo with sample farms already analysed.',
+    footerTagline: 'Agricultural intelligence for Saudi land, built on open satellite, weather and farm data.',
+    footerProduct: 'Product', footerData: 'Open data',
     f1t: 'Land analysis', f1: 'Sentinel-2 vegetation, water, built-up and bare-ground shares around any point in the 13 regions, with a map overlay.',
     f2t: 'Crop recommendation', f2: 'Ranks 11 crops, from wheat and dates to sorghum, grapes, olives and citrus, on salinity, temperature, pH, texture and water, using each region’s soil and altitude.',
     f3t: 'Yield prediction', f3: 'Season-level yield expectations with an uncertainty range, trained on FAOSTAT and Saudi regional statistics.',
@@ -133,6 +138,7 @@ export const STRINGS = {
   },
   ar: {
     brand: 'تيرا ييلد 2',
+    metaDescription: 'قيّم ملاءمة الأرض، ورتّب المحاصيل، وقدّر الإنتاج، وخطط لمياه الري لأي مزرعة في مناطق المملكة الثلاث عشرة، باستخدام صور Sentinel-2 وطقس ناسا وبيانات الفاو. بالعربية والإنجليزية.',
     dashboard: 'لوحة التحكم', land: 'تحليل الأرض', crops: 'توصية المحاصيل', yield: 'توقع الإنتاج',
     water: 'تحليل المياه', map: 'مستكشف الخريطة', reports: 'التقارير', settings: 'الإعدادات',
     login: 'تسجيل الدخول', register: 'إنشاء حساب', logout: 'تسجيل الخروج', email: 'البريد الإلكتروني', password: 'كلمة المرور', fullName: 'الاسم الكامل',
@@ -157,6 +163,10 @@ export const STRINGS = {
     landingKicker: 'المملكة العربية السعودية · 13 منطقة', howItWorks: 'كيف يعمل', fiveQuestions: 'خمسة أسئلة يجيب عنها',
     q1: 'هل هذه الأرض صالحة للزراعة؟', q2: 'ما المحاصيل الأنسب لها؟', q3: 'كم يمكن أن تنتج؟', q4: 'كم يحتاج المحصول من الماء؟', q5: 'ما الذي قد يحد من الإنتاج؟',
     whatsIn: 'ماذا تقدم المنصة',
+    statRegions: 'منطقة سعودية مغطاة', statCrops: 'محصولاً مرتباً', statTools: 'أدوات تحليل', statLangs: 'العربية والإنجليزية',
+    ctaTitle: 'اعرف ما يمكن أن تزرعه أرضك', ctaText: 'أنشئ حساباً مجانياً، أو افتح الحساب التجريبي المشترك وفيه مزارع نموذجية محللة مسبقاً.',
+    footerTagline: 'ذكاء زراعي للأراضي السعودية، مبني على بيانات مفتوحة من الأقمار الصناعية والطقس والزراعة.',
+    footerProduct: 'المنصة', footerData: 'بيانات مفتوحة',
     f1t: 'تحليل الأرض', f1: 'نسب الغطاء النباتي والمياه والعمران والأرض الجرداء من صور Sentinel-2 حول أي نقطة في المناطق الثلاث عشرة، مع طبقة على الخريطة.',
     f2t: 'توصية المحاصيل', f2: 'ترتيب 11 محصولاً، من القمح والتمور إلى الذرة الرفيعة والعنب والزيتون والحمضيات، حسب الملوحة والحرارة ودرجة الحموضة والقوام والمياه، مع مراعاة تربة كل منطقة وارتفاعها.',
     f3t: 'توقع الإنتاج', f3: 'توقع إنتاجية الموسم مع نطاق عدم اليقين، مدرّب على بيانات الفاو والإحصاءات الإقليمية السعودية.',
