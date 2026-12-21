@@ -1,4 +1,4 @@
-import { Leaf } from 'lucide-react'
+import Logo from '../components/Logo'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, Field, Input, Notice, Select } from '../components/ui'
@@ -38,7 +38,7 @@ export default function Auth({ mode }) {
     <div className="flex min-h-full items-center justify-center bg-forest-50 p-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-8 shadow">
         <div className="flex items-center justify-between gap-2">
-          <Link to="/" className="flex items-center gap-2 text-lg font-semibold text-forest-900"><Leaf className="text-forest-600" /> {t('brand')}</Link>
+          <Link to="/"><Logo /></Link>
           <button type="button" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')} className="text-sm text-gray-600 hover:text-gray-900">{lang === 'en' ? 'العربية' : 'English'}</button>
         </div>
         <h1 className="text-xl font-semibold">{mode === 'register' ? t('register') : t('login')}</h1>
