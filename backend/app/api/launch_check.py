@@ -81,8 +81,21 @@ def _call(c, method, url, h, **kw):
 
 
 @router.get("")
-def launch(step: str = Query(...), who: str = "farmer", i: int = 0):
+def launch(step: str = Query(...), who: str = "farmer", i: int = 0, pts: str = ""):
     _guard()
+    if step == "probe":
+        from datetime import date, timedelta
+        from app.services import land
+
+        res = []
+        for p in pts.split(";"):
+            lat, lon = map(float, p.split(","))
+            try:
+                o = land.analyse_point(lat, lon, date.today() - timedelta(days=60), date.today(), 1000, 20, None)
+                res.append((p, {c["class"]: c["share"] for c in o["classes"]}))
+            except Exception as e:  # noqa: BLE001
+                res.append((p, str(e)[:100]))
+        return res
     if step == "seed":
         made = []
         with SessionLocal() as db:
