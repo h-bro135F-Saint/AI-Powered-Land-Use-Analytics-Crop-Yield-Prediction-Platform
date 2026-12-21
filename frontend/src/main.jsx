@@ -6,12 +6,15 @@ import './index.css'
 import { AuthProvider, useAuth } from './hooks/useAuth'
 import { I18nProvider, useI18n } from './hooks/useI18n'
 import FeedbackButton from './components/FeedbackButton'
+import { PwaNotices } from './components/Pwa'
+import { registerServiceWorker } from './pwa/pwa'
 import { Button, Notice } from './components/ui'
 import AppLayout from './layouts/AppLayout'
 import Auth from './pages/Auth'
 import Crops from './pages/Crops'
 import Dashboard from './pages/Dashboard'
 import FeedbackInbox from './pages/FeedbackInbox'
+import FieldNotes from './pages/FieldNotes'
 import Guide from './pages/Guide'
 import Land from './pages/Land'
 import Landing from './pages/Landing'
@@ -36,11 +39,14 @@ function Protected({ children }) {
   return user ? children : <Navigate to="/login" replace />
 }
 
+registerServiceWorker()
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <I18nProvider>
       <AuthProvider>
         <BrowserRouter>
+          <PwaNotices />
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Auth mode="login" />} />
@@ -53,6 +59,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route path="yield" element={<Yield />} />
               <Route path="water" element={<Water />} />
               <Route path="map" element={<MapExplorer />} />
+              <Route path="notes" element={<FieldNotes />} />
               <Route path="reports" element={<Reports />} />
               <Route path="settings" element={<Settings />} />
               <Route path="help" element={<Guide />} />

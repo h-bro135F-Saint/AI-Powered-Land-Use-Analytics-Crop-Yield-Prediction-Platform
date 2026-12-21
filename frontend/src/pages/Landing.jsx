@@ -1,5 +1,6 @@
 import { BarChart3, Droplets, FileText, Leaf, Satellite, Sprout } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { InstallButton } from '../components/Pwa'
 import { useI18n } from '../hooks/useI18n'
 
 const FEATURES = [[Satellite, 'f1'], [Sprout, 'f2'], [BarChart3, 'f3'], [Droplets, 'f4'], [FileText, 'f5']]
@@ -29,6 +30,7 @@ export default function Landing() {
               <Link to="/register" className="rounded-lg bg-forest-800 px-5 py-3 font-medium text-white hover:bg-forest-900">{t('getStarted')}</Link>
               <Link to="/login" className="rounded-lg border border-forest-700 px-5 py-3 font-medium text-forest-800 hover:bg-forest-50">{t('tryDemo')}</Link>
               <Link to="/help" className="rounded-lg border border-gray-300 px-5 py-3 font-medium text-gray-800 hover:bg-gray-50">{t('help')}</Link>
+              <InstallButton label={t('installHero')} className="inline-flex items-center gap-2 rounded-lg border border-forest-700 bg-forest-50 px-5 py-3 font-medium text-forest-900 hover:bg-forest-100" />
             </div>
           </div>
           <div className="rounded-2xl border border-forest-100 bg-white p-6 shadow-sm">

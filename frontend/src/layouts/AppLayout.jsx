@@ -1,6 +1,7 @@
-import { BarChart3, BookOpen, Inbox, Droplets, FileText, LayoutDashboard, Leaf, LogOut, Map, Menu, Satellite, Settings, Sprout, X } from 'lucide-react'
+import { BarChart3, BookOpen, Inbox, Droplets, FileText, LayoutDashboard, Leaf, LogOut, Map, Menu, NotebookPen, Satellite, Settings, Sprout, X } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { InstallButton } from '../components/Pwa'
 import { useAuth } from '../hooks/useAuth'
 import { useI18n } from '../hooks/useI18n'
 
@@ -11,6 +12,7 @@ const NAV = [
   ['/app/yield', 'yield', BarChart3],
   ['/app/water', 'water', Droplets],
   ['/app/map', 'map', Map],
+  ['/app/notes', 'notes', NotebookPen],
   ['/app/reports', 'reports', FileText],
   ['/app/settings', 'settings', Settings],
   ['/app/help', 'help', BookOpen],
@@ -57,6 +59,7 @@ export default function AppLayout() {
           <button className="md:hidden" onClick={() => setOpen(true)} aria-label={t('openMenu')}><Menu /></button>
           <div className="hidden text-sm text-gray-500 sm:block">{t('coverage')} <span className="font-medium text-gray-800">{t('allRegions')}</span></div>
           <div className="flex items-center gap-3 text-sm">
+            <InstallButton />
             <button className="rounded-md border border-gray-300 px-2 py-1" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>
               {lang === 'en' ? 'العربية' : 'English'}
             </button>

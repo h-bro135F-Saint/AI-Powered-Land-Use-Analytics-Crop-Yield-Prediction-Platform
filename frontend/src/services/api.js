@@ -13,6 +13,7 @@ api.interceptors.response.use(
   (err) => {
     if (err.response?.status === 401 && localStorage.getItem('ty_token')) {
       localStorage.removeItem('ty_token')
+      localStorage.removeItem('ty_user')
       window.location.assign('/login')
     }
     return Promise.reject(err)
