@@ -9,6 +9,7 @@ import AppLayout from './layouts/AppLayout'
 import Auth from './pages/Auth'
 import Crops from './pages/Crops'
 import Dashboard from './pages/Dashboard'
+import Guide from './pages/Guide'
 import Land from './pages/Land'
 import Landing from './pages/Landing'
 import MapExplorer from './pages/MapExplorer'
@@ -41,6 +42,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Auth mode="login" />} />
             <Route path="/register" element={<Auth mode="register" />} />
+            <Route path="/help" element={<Guide standalone />} />
             <Route path="/app" element={<Protected><AppLayout /></Protected>}>
               <Route index element={<Dashboard />} />
               <Route path="land" element={<Land />} />
@@ -50,6 +52,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route path="map" element={<MapExplorer />} />
               <Route path="reports" element={<Reports />} />
               <Route path="settings" element={<Settings />} />
+              <Route path="help" element={<Guide />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

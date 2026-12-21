@@ -16,6 +16,13 @@ export const STRINGS = {
     coverage: 'Coverage:', allRegions: 'all 13 Saudi regions',
     genericError: 'Something went wrong', networkError: 'Cannot reach the server. Check your connection and try again.',
     outsideSaudi: 'The point is outside Saudi Arabia. Pick a location inside the Kingdom.',
+    weatherDown: 'The NASA POWER weather service could not be reached. Try again in a few minutes.',
+    satelliteDown: 'The Sentinel-2 satellite catalogue could not be reached. Try again in a few minutes.',
+    imageryDown: 'Sentinel-2 imagery could not be read. Try again in a few minutes.',
+    noScene: 'No cloud-free Sentinel-2 image in that date window. Widen the dates or raise the cloud limit.',
+    serverError: 'The server had a problem. Please try again in a minute.',
+    tooMany: 'Too many requests, slow down. Wait one minute and try again.',
+    help: 'User guide', tryDemo: 'Try the demo account', demoHint: 'Shared demo with sample farms. Do not save private data there.',
     apiTextNote: 'Model notes are in English.',
 
     // landing
@@ -120,6 +127,13 @@ export const STRINGS = {
     coverage: 'التغطية:', allRegions: 'مناطق المملكة الثلاث عشرة',
     genericError: 'حدث خطأ ما', networkError: 'تعذر الاتصال بالخادم. تحقق من الاتصال وحاول مرة أخرى.',
     outsideSaudi: 'النقطة خارج المملكة العربية السعودية. اختر موقعاً داخل المملكة.',
+    weatherDown: 'تعذر الوصول إلى خدمة الطقس NASA POWER. حاول مرة أخرى بعد دقائق.',
+    satelliteDown: 'تعذر الوصول إلى فهرس صور القمر الصناعي Sentinel-2. حاول مرة أخرى بعد دقائق.',
+    imageryDown: 'تعذرت قراءة صور Sentinel-2. حاول مرة أخرى بعد دقائق.',
+    noScene: 'لا توجد صورة Sentinel-2 خالية من السحب في هذه الفترة. وسّع نطاق التاريخ أو ارفع حد الغيوم.',
+    serverError: 'حدثت مشكلة في الخادم. حاول مرة أخرى بعد دقيقة.',
+    tooMany: 'طلبات كثيرة، تمهّل. انتظر دقيقة وحاول مرة أخرى.',
+    help: 'دليل الاستخدام', tryDemo: 'جرّب الحساب التجريبي', demoHint: 'حساب تجريبي مشترك بمزارع نموذجية. لا تحفظ فيه بيانات خاصة.',
     apiTextNote: 'ملاحظات النموذج باللغة الإنجليزية.',
 
     landingKicker: 'المملكة العربية السعودية · 13 منطقة', howItWorks: 'كيف يعمل', fiveQuestions: 'خمسة أسئلة يجيب عنها',

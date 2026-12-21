@@ -1,4 +1,4 @@
-import { BarChart3, Droplets, FileText, LayoutDashboard, Leaf, LogOut, Map, Menu, Satellite, Settings, Sprout, X } from 'lucide-react'
+import { BarChart3, BookOpen, Droplets, FileText, LayoutDashboard, Leaf, LogOut, Map, Menu, Satellite, Settings, Sprout, X } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
@@ -13,6 +13,7 @@ const NAV = [
   ['/app/map', 'map', Map],
   ['/app/reports', 'reports', FileText],
   ['/app/settings', 'settings', Settings],
+  ['/app/help', 'help', BookOpen],
 ]
 
 export default function AppLayout() {

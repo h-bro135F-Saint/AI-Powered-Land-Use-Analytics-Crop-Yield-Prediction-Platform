@@ -23,7 +23,7 @@ api.interceptors.response.use(
 // messages the UI knows in the current language.
 export function errorMessage(err, t) {
   const tr = (k, fallback) => (t ? t(k) : fallback)
-  if (err?.response?.status === 429) return err.response.data?.detail || 'Too many requests, slow down.'
+  if (err?.response?.status === 429) return tr('tooMany', 'Too many requests, slow down.')
   if (err && !err.response && err.request) return tr('networkError', 'Cannot reach the server. Check your connection and try again.')
   let d = err?.response?.data?.detail
   if (Array.isArray(d)) {
@@ -33,7 +33,14 @@ export function errorMessage(err, t) {
       return field != null ? `${field}: ${msg}` : msg
     }).join('; ')
   }
-  if (typeof d === 'string' && d.includes('outside Saudi Arabia')) return tr('outsideSaudi', d)
+  if (typeof d === 'string') {
+    if (d.includes('outside Saudi Arabia')) return tr('outsideSaudi', d)
+    if (d.includes('NASA POWER weather service')) return tr('weatherDown', d)
+    if (d.includes('satellite catalogue could not be reached')) return tr('satelliteDown', d)
+    if (d.includes('imagery could not be read')) return tr('imageryDown', d)
+    if (d.startsWith('No Sentinel-2 scene')) return tr('noScene', d)
+  }
+  if (!d && err?.response?.status >= 500) return tr('serverError', 'The server had a problem. Please try again in a minute.')
   if (d && typeof d !== 'string') d = JSON.stringify(d)
   return d || err?.message || tr('genericError', 'Something went wrong')
 }

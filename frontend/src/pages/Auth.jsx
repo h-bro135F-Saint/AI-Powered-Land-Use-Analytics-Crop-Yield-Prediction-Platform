@@ -6,6 +6,9 @@ import { useAuth } from '../hooks/useAuth'
 import { useI18n } from '../hooks/useI18n'
 import { errorMessage } from '../services/api'
 
+// Shared public demo account (sample farms and analyses), listed in the user guide.
+const DEMO = { email: 'demo.farmer@terrayeld.app', password: 'TerraDemo2026' }
+
 export default function Auth({ mode }) {
   const { login, register } = useAuth()
   const { t, lang, setLang } = useI18n()
@@ -15,12 +18,13 @@ export default function Auth({ mode }) {
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
-  const submit = async (e) => {
+  const submit = async (e, demo) => {
     e.preventDefault()
     setBusy(true)
     setError(null)
     try {
-      if (mode === 'register') await register(form)
+      if (demo) await login(DEMO.email, DEMO.password)
+      else if (mode === 'register') await register(form)
       else await login(form.email, form.password)
       nav('/app')
     } catch (err) {
@@ -52,11 +56,18 @@ export default function Auth({ mode }) {
           <Input type="password" required minLength={mode === 'register' ? 8 : undefined} value={form.password} onChange={set('password')} />
         </Field>
         <Button type="submit" loading={busy} className="w-full">{mode === 'register' ? t('register') : t('login')}</Button>
+        {mode === 'login' && (
+          <div className="space-y-1">
+            <Button type="button" variant="secondary" disabled={busy} className="w-full" onClick={(e) => submit(e, true)}>{t('tryDemo')}</Button>
+            <p className="text-center text-xs text-gray-500">{t('demoHint')}</p>
+          </div>
+        )}
         <p className="text-center text-sm text-gray-600">
           {mode === 'register'
             ? <>{t('haveAccount')} <Link className="font-medium text-forest-800" to="/login">{t('login')}</Link></>
             : <>{t('noAccount')} <Link className="font-medium text-forest-800" to="/register">{t('register')}</Link></>}
         </p>
+        <p className="text-center text-sm"><Link className="text-gray-600 underline hover:text-gray-900" to="/help">{t('help')}</Link></p>
       </form>
     </div>
   )

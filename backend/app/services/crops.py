@@ -121,7 +121,7 @@ CROPS: dict[str, CropProfile] = {
         CropProfile(
             key="alfalfa",
             name_en="Alfalfa (one cutting cycle)",
-            name_ar="البرسيم",
+            name_ar="البرسيم (دورة حش واحدة)",
             category="forage",
             kc_ini=0.40, kc_mid=0.95, kc_end=0.90,
             stage_days=(10, 30, 25, 10),

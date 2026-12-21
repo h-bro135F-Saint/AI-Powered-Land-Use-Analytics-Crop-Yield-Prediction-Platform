@@ -27,7 +27,8 @@ export default function Landing() {
             <p className="mt-4 text-lg text-gray-600">{t('heroText')}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/register" className="rounded-lg bg-forest-800 px-5 py-3 font-medium text-white hover:bg-forest-900">{t('getStarted')}</Link>
-              <a href="#how" className="rounded-lg border border-gray-300 px-5 py-3 font-medium text-gray-800 hover:bg-gray-50">{t('howItWorks')}</a>
+              <Link to="/login" className="rounded-lg border border-forest-700 px-5 py-3 font-medium text-forest-800 hover:bg-forest-50">{t('tryDemo')}</Link>
+              <Link to="/help" className="rounded-lg border border-gray-300 px-5 py-3 font-medium text-gray-800 hover:bg-gray-50">{t('help')}</Link>
             </div>
           </div>
           <div className="rounded-2xl border border-forest-100 bg-white p-6 shadow-sm">

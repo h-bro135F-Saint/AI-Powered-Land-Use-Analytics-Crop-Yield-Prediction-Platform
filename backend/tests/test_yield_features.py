@@ -63,6 +63,10 @@ def test_region_resolution_covers_every_side():
     assert nearest_region(25.38, 49.59) == "Eastern Province"  # Al-Ahsa
     assert nearest_region(16.89, 42.55) == "Jazan"
     assert nearest_region(29.97, 40.21) == "Al-Jouf"
+    # By outline, not centroid: Wadi Al-Dawasir is in Riyadh region although
+    # the Asir centroid is closer.
+    assert nearest_region(20.45, 44.95) == "Riyadh"
+    assert nearest_region(21.42, 39.83) == "Makkah"
     assert resolve_region("الجوف", 0, 0) == ("Al-Jouf", "chosen")
     with pytest.raises(KeyError):
         resolve_region("Atlantis", 0, 0)
