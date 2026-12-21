@@ -24,7 +24,8 @@ bundled through `includeFiles`.
    grant usage on schema extensions to terrayeld_app;
    ```
 
-2. Run `supabase/migrations/20261212000000_terrayeld_schema.sql`.
+2. Run the files in `supabase/migrations/` in name order
+   (`20261212000000_terrayeld_schema.sql`, then `20261221000000_feedback.sql`).
 
 The tables live in their own schema, which Supabase's REST API does not
 expose, and have row level security on with no policies, so the public
@@ -40,8 +41,21 @@ anon key cannot read them. Only `terrayeld_app` (the table owner) can.
 | `TY_DB_NULL_POOL` | `true` (the Supabase pooler does the pooling) |
 | `TY_DATA_DIR` | `/tmp/terrayeld-data` (only `/tmp` is writable on Vercel) |
 | `TY_CORS_ORIGINS` | `[]` (same origin, no CORS needed) |
+| `TY_ADMIN_EMAILS` | JSON list of accounts that can read the feedback inbox, e.g. `["you@example.com"]` |
 
 Pushes to `main` deploy to production; other branches get preview URLs.
+
+## Usage analytics and feedback
+
+- **Vercel Web Analytics** (`@vercel/analytics`, mounted in `frontend/src/main.jsx`)
+  counts page views and visitors without cookies and without storing IP
+  addresses. Turn it on once under the project's **Analytics** tab; the numbers
+  show there. Query strings are stripped before sending.
+- **Feedback**: the floating *Feedback* button (every page, English and
+  Arabic) posts to `POST /api/feedback`, which stores rows in
+  `terrayeld.feedback`. Accounts in `TY_ADMIN_EMAILS` (or with role `admin`)
+  see *Feedback inbox* in the menu (`/app/feedback`): filter, mark read/done,
+  download CSV.
 
 ## Limits to know
 

@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     jwt_secret: str = "dev-only-change-me"
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 60 * 12
+    # Accounts that can read the feedback inbox, as a JSON list:
+    # TY_ADMIN_EMAILS='["you@example.com"]'. Users with role "admin" can too.
+    admin_emails: list[str] = []
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
     data_dir: Path = REPO_ROOT / "data"

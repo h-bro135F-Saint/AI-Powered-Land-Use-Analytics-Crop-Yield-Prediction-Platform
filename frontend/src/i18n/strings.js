@@ -112,6 +112,19 @@ export const STRINGS = {
     // settings
     profile: 'Profile', memberSince: 'Member since', subscription: 'Subscription',
     subscriptionText: 'Free access during the pilot. Paid plans are not enabled yet.',
+
+    // feedback
+    feedback: 'Feedback', feedbackTitle: 'Tell us what you think', feedbackIntro: 'Your comments go straight to the TerraYeld team. Write in Arabic or English.',
+    fbRating: 'How useful is TerraYeld for you?', fbStar: '{n} of 5',
+    fbCategory: 'About', fb_bug: 'Something is broken', fb_idea: 'An idea or request', fb_accuracy: 'Results look wrong', fb_other: 'Other',
+    fbMessage: 'Your message', fbMessageHint: 'What did you try, what happened, what would help you on your farm?',
+    fbContact: 'Phone or email (optional)', fbContactHint: 'Only if you want us to get back to you.',
+    fbSend: 'Send feedback', fbThanks: 'Thank you! Your feedback was sent.', fbClose: 'Close', fbTooShort: 'Please write a few words.',
+    fbPrivacy: 'We store your message, rating and the page you were on. Visits are counted anonymously, without cookies.',
+    fbInbox: 'Feedback inbox', fbInboxHint: 'Messages people sent from the feedback button. Mark them read or done as you go.',
+    fbTotal: 'Messages', fbNew: 'New', fbAvg: 'Average rating', fbAll: 'All', fbDownloadCsv: 'Download CSV',
+    fbFrom: 'From', fbVisitor: 'Visitor (not logged in)', fbPage: 'Page', fbStatus_new: 'New', fbStatus_read: 'Read', fbStatus_done: 'Done',
+    fbMarkRead: 'Mark read', fbMarkDone: 'Mark done', fbReopen: 'Reopen', fbEmpty: 'No feedback yet. Share the app link and messages will appear here.',
   },
   ar: {
     brand: 'تيرا ييلد 2',
@@ -212,5 +225,18 @@ export const STRINGS = {
 
     profile: 'الملف الشخصي', memberSince: 'عضو منذ', subscription: 'الاشتراك',
     subscriptionText: 'وصول مجاني خلال المرحلة التجريبية. الخطط المدفوعة غير مفعّلة بعد.',
+
+    // feedback
+    feedback: 'رأيك', feedbackTitle: 'أخبرنا برأيك', feedbackIntro: 'تصل ملاحظاتك مباشرة إلى فريق تيرا ييلد. اكتب بالعربية أو الإنجليزية.',
+    fbRating: 'ما مدى فائدة تيرا ييلد لك؟', fbStar: '{n} من 5',
+    fbCategory: 'الموضوع', fb_bug: 'شيء لا يعمل', fb_idea: 'فكرة أو طلب', fb_accuracy: 'النتائج تبدو غير صحيحة', fb_other: 'أخرى',
+    fbMessage: 'رسالتك', fbMessageHint: 'ماذا جربت، وماذا حدث، وما الذي يساعدك في مزرعتك؟',
+    fbContact: 'الجوال أو البريد (اختياري)', fbContactHint: 'فقط إذا أردت أن نتواصل معك.',
+    fbSend: 'إرسال', fbThanks: 'شكراً لك! تم إرسال ملاحظتك.', fbClose: 'إغلاق', fbTooShort: 'يرجى كتابة بضع كلمات.',
+    fbPrivacy: 'نحفظ رسالتك وتقييمك والصفحة التي كنت فيها. تُحسب الزيارات دون تعريف هويتك ودون ملفات تعريف الارتباط.',
+    fbInbox: 'صندوق الملاحظات', fbInboxHint: 'الرسائل المرسلة من زر الملاحظات. علّمها كمقروءة أو منجزة أثناء المتابعة.',
+    fbTotal: 'الرسائل', fbNew: 'جديدة', fbAvg: 'متوسط التقييم', fbAll: 'الكل', fbDownloadCsv: 'تنزيل CSV',
+    fbFrom: 'المرسل', fbVisitor: 'زائر (غير مسجل)', fbPage: 'الصفحة', fbStatus_new: 'جديدة', fbStatus_read: 'مقروءة', fbStatus_done: 'منجزة',
+    fbMarkRead: 'تعليم كمقروءة', fbMarkDone: 'تعليم كمنجزة', fbReopen: 'إعادة فتح', fbEmpty: 'لا توجد ملاحظات بعد. شارك رابط التطبيق وستظهر الرسائل هنا.',
   },
 }

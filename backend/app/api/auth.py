@@ -3,7 +3,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import current_user
+from app.api.deps import current_user, is_admin
 from app.core.security import create_access_token, hash_password, verify_password
 from app.database.session import get_db
 from app.models import User
@@ -50,4 +50,6 @@ def logout(_: User = Depends(current_user)):
 
 @router.get("/me", response_model=UserOut)
 def me(user: User = Depends(current_user)):
-    return user
+    out = UserOut.model_validate(user)
+    out.is_admin = is_admin(user)
+    return out

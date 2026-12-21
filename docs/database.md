@@ -6,6 +6,7 @@ Tables are created by SQLAlchemy on startup (`app/database/session.py`).
 |---|---|
 | users | email, bcrypt hash, role (`farmer`, `consultant`, `researcher`, `admin`) |
 | farms | owner, name, area, latitude/longitude (+ PostGIS `geom` point) |
+| feedback | messages from the in-app feedback form: rating 1-5, category, message, optional contact, page, language, status (`new`/`read`/`done`), optional user |
 | analyses | one saved run of recommendation / water / yield / land: JSON inputs and outputs, model version, location (+ `geom`) |
 
 On PostgreSQL the app enables PostGIS, adds `geom geometry(Point, 4326)` to

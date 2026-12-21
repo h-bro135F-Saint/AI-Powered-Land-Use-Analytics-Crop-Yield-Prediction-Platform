@@ -109,3 +109,49 @@ def test_farm_gets_region_name(client):
     assert farm["location_name"] == "Asir"
     farm = client.post("/api/farms", headers=h, json={"farm_name": "Named", "location_name": "Wadi X", "latitude": 26.3, "longitude": 43.9}).json()
     assert farm["location_name"] == "Wadi X"
+
+
+def test_feedback_send_and_admin_read(client, monkeypatch):
+    from app.api import feedback
+    from app.core.config import settings
+
+    feedback._sent.clear()
+    # Visitors without an account can send feedback.
+    r = client.post("/api/feedback", json={"rating": 4, "category": "idea", "message": "أضيفوا محصول البن", "lang": "ar", "page": "/"})
+    assert r.status_code == 201, r.text
+    # Logged-in users too; the account is linked.
+    h = auth_headers(client, "fb-user@example.com")
+    assert client.post("/api/feedback", headers=h, json={"category": "bug", "message": "Map did not load", "page": "/app/map"}).status_code == 201
+    # Validation: empty message, bad rating, unknown category.
+    assert client.post("/api/feedback", json={"message": "x"}).status_code == 422
+    assert client.post("/api/feedback", json={"message": "fine", "rating": 9}).status_code == 422
+    assert client.post("/api/feedback", json={"message": "fine", "category": "spam"}).status_code == 422
+    # Honeypot: accepted but not stored.
+    assert client.post("/api/feedback", json={"message": "buy now", "website": "http://x"}).status_code == 201
+
+    # Ordinary users cannot read the inbox.
+    assert client.get("/api/feedback", headers=h).status_code == 403
+    assert client.get("/api/feedback").status_code == 401
+    assert client.get("/api/auth/me", headers=h).json()["is_admin"] is False
+
+    monkeypatch.setattr(settings, "admin_emails", ["Boss@Example.com"])
+    ha = auth_headers(client, "boss@example.com")
+    assert client.get("/api/auth/me", headers=ha).json()["is_admin"] is True
+    rows = client.get("/api/feedback", headers=ha).json()
+    assert [x["message"] for x in rows] == ["Map did not load", "أضيفوا محصول البن"]
+    assert rows[0]["user_email"] == "fb-user@example.com" and rows[1]["user_email"] is None
+    s = client.get("/api/feedback/summary", headers=ha).json()
+    assert s["total"] == 2 and s["new"] == 2 and s["avg_rating"] == 4.0
+    p = client.patch(f"/api/feedback/{rows[0]['id']}", headers=ha, json={"status": "done"})
+    assert p.status_code == 200 and p.json()["status"] == "done"
+    assert len(client.get("/api/feedback?status=new", headers=ha).json()) == 1
+    csv = client.get("/api/feedback/export.csv", headers=ha)
+    assert csv.status_code == 200 and "محصول" in csv.text and csv.text.startswith("\ufeff")
+
+
+def test_feedback_rate_limit(client):
+    from app.api import feedback
+
+    feedback._sent.clear()
+    codes = [client.post("/api/feedback", json={"message": f"note {i}"}).status_code for i in range(7)]
+    assert codes[:5] == [201] * 5 and codes[5] == 429

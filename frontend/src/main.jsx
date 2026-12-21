@@ -1,14 +1,17 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { Analytics } from '@vercel/analytics/react'
 import './index.css'
 import { AuthProvider, useAuth } from './hooks/useAuth'
 import { I18nProvider, useI18n } from './hooks/useI18n'
+import FeedbackButton from './components/FeedbackButton'
 import { Button, Notice } from './components/ui'
 import AppLayout from './layouts/AppLayout'
 import Auth from './pages/Auth'
 import Crops from './pages/Crops'
 import Dashboard from './pages/Dashboard'
+import FeedbackInbox from './pages/FeedbackInbox'
 import Guide from './pages/Guide'
 import Land from './pages/Land'
 import Landing from './pages/Landing'
@@ -53,10 +56,15 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route path="reports" element={<Reports />} />
               <Route path="settings" element={<Settings />} />
               <Route path="help" element={<Guide />} />
+              <Route path="feedback" element={<FeedbackInbox />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <FeedbackButton />
         </BrowserRouter>
+        {/* Vercel Web Analytics: cookieless, anonymous page views. Query
+            strings are dropped before sending. */}
+        <Analytics beforeSend={(e) => ({ ...e, url: e.url.split('?')[0] })} />
       </AuthProvider>
     </I18nProvider>
   </React.StrictMode>,

@@ -32,6 +32,9 @@ class UserOut(BaseModel):
     full_name: str | None
     role: str
     created_at: datetime
+    # True for accounts that may read the feedback inbox (role "admin" or an
+    # email listed in TY_ADMIN_EMAILS). Filled in by the /me endpoint.
+    is_admin: bool = False
 
 
 # Saudi Arabia's bounding box, with a small margin. Every model, region table
@@ -145,3 +148,36 @@ class AnalysisSummary(BaseModel):
     latitude: float | None
     longitude: float | None
     created_at: datetime
+
+
+FeedbackCategory = Literal["bug", "idea", "accuracy", "other"]
+
+
+class FeedbackIn(BaseModel):
+    rating: int | None = Field(default=None, ge=1, le=5)
+    category: FeedbackCategory = "other"
+    message: str = Field(min_length=3, max_length=2000)
+    contact: str | None = Field(default=None, max_length=150)
+    page: str | None = Field(default=None, max_length=200)
+    lang: Literal["en", "ar"] | None = None
+    # Honeypot: a hidden field people never fill in. Bots that do are ignored.
+    website: str | None = Field(default=None, max_length=200)
+
+
+class FeedbackOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    created_at: datetime
+    rating: int | None
+    category: str
+    message: str
+    contact: str | None
+    page: str | None
+    lang: str | None
+    status: str
+    user_email: str | None = None
+    user_role: str | None = None
+
+
+class FeedbackStatusIn(BaseModel):
+    status: Literal["new", "read", "done"]
