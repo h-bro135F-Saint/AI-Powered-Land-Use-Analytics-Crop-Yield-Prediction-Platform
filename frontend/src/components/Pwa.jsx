@@ -1,6 +1,7 @@
 import { Download, RefreshCw, Share, SquarePlus, WifiOff, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
 import { useI18n } from '../hooks/useI18n'
 import { applyUpdate, promptInstall, usePwa } from '../pwa/pwa'
 
@@ -56,12 +57,15 @@ export function InstallButton({ className = '', label }) {
 export function PwaNotices() {
   const { t } = useI18n()
   const { online, updateReady } = usePwa()
+  // navigator.onLine can say "online" on a weak signal that reaches nothing, so
+  // also show the strip when the account could only be opened from the saved copy.
+  const { offline: authOffline } = useAuth()
   return (
     <>
-      {!online && (
+      {(!online || authOffline) && (
         <div role="status" className="sticky top-0 z-[1000] flex items-center justify-center gap-2 bg-amber-100 px-4 py-1.5 text-center text-xs font-medium text-amber-900 sm:text-sm">
           <WifiOff size={15} className="shrink-0" />
-          <span>{t('offlineBanner')} <Link to="/app/notes" className="underline">{t('notes')}</Link></span>
+          <span>{t('offlineBanner')} <Link to="/app/notes" className="underline">{t('offlineNotesLink')}</Link></span>
         </div>
       )}
       {updateReady && (

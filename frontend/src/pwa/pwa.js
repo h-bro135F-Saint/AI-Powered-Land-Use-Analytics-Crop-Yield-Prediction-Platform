@@ -59,8 +59,10 @@ export function registerServiceWorker() {
     }
   })
   let reloading = false
+  // Reload only when the user tapped "Reload" for a new version; the first
+  // install also changes the controller and must not reload the page.
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloading) return
+    if (reloading || !updateRequested) return
     reloading = true
     window.location.reload()
   })
@@ -75,7 +77,9 @@ export async function promptInstall() {
   return outcome
 }
 
+let updateRequested = false
 export function applyUpdate() {
+  updateRequested = true
   if (waitingWorker) waitingWorker.postMessage('SKIP_WAITING')
   else window.location.reload()
 }
