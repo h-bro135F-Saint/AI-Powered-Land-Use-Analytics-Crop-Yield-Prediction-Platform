@@ -8,6 +8,10 @@ published agronomic methods to answer five questions about a piece of land:
 is it suitable, which crops fit, how much could it produce, how much water will
 the crop need, and what could limit production.
 
+**Live:** https://terrayeld-2.vercel.app · **User guide (EN/AR):** `/help` in the app,
+source in [frontend/src/guide](frontend/src/guide) · **Demo login:** demo.farmer@terrayeld.app /
+TerraDemo2026 (or the "Try the demo account" button) · Launch check: [docs/launch-review.md](docs/launch-review.md)
+
 > Estimates are decision support. They carry uncertainty, come from open data
 > and are not a certified soil or yield assessment.
 
